@@ -27,13 +27,17 @@ export const fieldDetailSchema = fieldSummarySchema.extend({
 });
 
 const notSignedInSchema = z.object({ error: z.literal("not_signed_in") });
+const fieldNotFoundSchema = z.object({ error: z.literal("field_not_found"), fields: z.array(fieldSummarySchema) });
 const fieldNotFoundOrNotSignedInSchema = z.object({ error: z.enum(["not_signed_in", "field_not_found"]) });
 
 export const listFieldsInputSchema = z.object({});
 export const listFieldsOutputSchema = z.union([z.object({ fields: z.array(fieldSummarySchema) }), notSignedInSchema]);
 
-export const getFieldInputSchema = z.object({ id: fieldIdSchema });
-export const getFieldOutputSchema = z.union([z.object({ field: fieldDetailSchema }), fieldNotFoundOrNotSignedInSchema]);
+export const getFieldInputSchema = z.object({
+  id: fieldIdSchema.optional(),
+  name: z.string().trim().min(1).max(100).optional().describe("Field name, as the user wrote it, for example 'Wheat near Lyon'"),
+});
+export const getFieldOutputSchema = z.union([z.object({ field: fieldDetailSchema }), fieldNotFoundSchema, notSignedInSchema]);
 
 export const proposeSaveFieldOutputSchema = z.union([
   z.object({ status: z.literal("awaiting_confirmation"), actionId: z.string() }),
