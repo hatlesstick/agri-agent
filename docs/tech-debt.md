@@ -17,7 +17,7 @@ Known gaps that are deliberately deferred. Each item says where it is planned to
 | Signing in with an identity owned by another user switches users instead of merging | Anonymous work stays with the old user | After 2.3b, if users ask |
 | Sign-in does not work on Vercel preview deployments | Previews are anonymous-only | Accepted |
 | No per-user token budget; only IP rate limits and the global AI Gateway cap | One user can use up the daily budget for everyone | 2.5 (`usage_daily`) |
-| Conversation summary for long chats deferred (only the last N turns are kept) | Very long chats forget early context | 2.5 or later |
+| Conversation summary for long chats deferred (only the last N turns are kept) | Very long chats forget early context | Postponed by the developer (2026-11-28), no stage yet |
 | Hybrid search (full text + vector), `docs/reindex` job and reminders deferred | Lower recall on keyword questions; manual re-indexing | 2.4, 2.6, 2.7 |
 | `POST /spray-check` has no session or user context | Structured checks cannot use saved fields | 2.5 |
 
