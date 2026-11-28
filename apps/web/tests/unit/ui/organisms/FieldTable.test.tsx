@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { FieldTable } from "@/ui/organisms/FieldTable";
 
 describe("FieldTable", () => {
@@ -10,7 +11,7 @@ describe("FieldTable", () => {
   });
 
   it("lists fields as a table with a header row", () => {
-    render(<FieldTable fields={[{ id: "f1", name: "Північ", crop: "Пшениця", areaHa: 42 }]} />);
+    render(<FieldTable fields={[{ id: "f1", name: "Північ", crop: "Пшениця", areaHa: 42, notes: null }]} />);
     expect(screen.getByRole("table")).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Поле" })).toBeTruthy();
     expect(screen.getByRole("cell", { name: "Пшениця" })).toBeTruthy();
@@ -28,5 +29,14 @@ describe("FieldTable loading and failure", () => {
     render(<FieldTable fields={[]} failed />);
     expect(screen.queryByText("Поля ще не додані")).toBeNull();
     expect(screen.getByText("Не вдалося завантажити поля. Спробуйте пізніше.")).toBeTruthy();
+  });
+});
+
+describe("FieldTable editing", () => {
+  it("calls onEdit with the row when its edit button is pressed", async () => {
+    const onEdit = vi.fn();
+    render(<FieldTable fields={[{ id: "f1", name: "Північ", crop: null, areaHa: null, notes: null }]} onEdit={onEdit} />);
+    await userEvent.click(screen.getByRole("button", { name: "Редагувати" }));
+    expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ id: "f1", name: "Північ" }));
   });
 });
