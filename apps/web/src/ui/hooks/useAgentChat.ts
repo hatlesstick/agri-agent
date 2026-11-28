@@ -2,28 +2,21 @@
 
 import { useChat } from "@ai-sdk/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { AgriChatMessage, ConversationMessage } from "@agri/shared/contracts";
 import { currentActivity } from "@/ui/helpers/agent-activity";
 import { friendlyChatError } from "@/ui/helpers/chat-errors";
 import { approvalKeys } from "@/ui/queries/approval-queries";
 import { conversationKeys, createConversation, fetchConversationMessages } from "@/ui/queries/conversation-queries";
 
-async function loadAllMessages(id: string): Promise<AgriChatMessage[]> {
-  let messages: ConversationMessage[] = [];
-  let cursor: string | null = null;
-  do {
-    const page = await fetchConversationMessages(id, cursor);
-    messages = [...page.messages, ...messages];
-    cursor = page.nextCursor;
-  } while (cursor);
-  return messages as AgriChatMessage[];
-}
 
 export function useAgentChat() {
   const [startedAt, setStartedAt] = useState(0);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const conversationRef = useRef<string | null>(null);
+  const olderCursorRef = useRef<string | null>(null);
+  const loadingOlderRef = useRef(false);
+  const [hasOlder, setHasOlder] = useState(false);
   const queryClient = useQueryClient();
   const { messages, sendMessage, status, stop, error, regenerate, setMessages } = useChat<AgriChatMessage>();
   const isBusy = status === "submitted" || status === "streaming";
@@ -52,18 +45,40 @@ export function useAgentChat() {
 
   function openConversation(id: string) {
     if (isBusy) stop();
-    void loadAllMessages(id)
-      .then((history) => {
+    void fetchConversationMessages(id, null)
+      .then((page) => {
         conversationRef.current = id;
+        olderCursorRef.current = page.nextCursor;
+        setHasOlder(page.nextCursor !== null);
         setConversationId(id);
-        setMessages(history);
+        setMessages(page.messages as AgriChatMessage[]);
       })
       .catch(() => undefined);
   }
 
+  const loadOlder = useCallback(() => {
+    const id = conversationRef.current;
+    const cursor = olderCursorRef.current;
+    if (!id || !cursor || loadingOlderRef.current) return;
+    loadingOlderRef.current = true;
+    void fetchConversationMessages(id, cursor)
+      .then((page) => {
+        if (conversationRef.current !== id) return;
+        olderCursorRef.current = page.nextCursor;
+        setHasOlder(page.nextCursor !== null);
+        setMessages((current) => [...(page.messages as AgriChatMessage[]), ...current]);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        loadingOlderRef.current = false;
+      });
+  }, [setMessages]);
+
   function startNew() {
     if (isBusy) stop();
     conversationRef.current = null;
+    olderCursorRef.current = null;
+    setHasOlder(false);
     setConversationId(null);
     setMessages([]);
   }
@@ -78,6 +93,8 @@ export function useAgentChat() {
     errorMessage: error ? friendlyChatError(error.message) : null,
     send,
     openConversation,
+    hasOlder,
+    loadOlder,
     startNew,
     stop: () => void stop(),
     retry: () => void regenerate(),
