@@ -24,11 +24,23 @@ export function cityFrom(text: string): string | null {
 
 const PRACTICE_TOPIC = /\b(drift|inversion|rainfast\w*|delta t|label|buffer|nozzle|droplet)/i;
 
+const MOCK_FIELD_ID = "22222222-2222-4222-8222-222222222222";
+
 export const MOCK_TOOL_MATCHERS: MockToolMatcher[] = [
   {
     toolName: "proposeSaveField",
     matches: (text) => /\b(save|add|create)\b.*\bfield\b/i.test(text),
     input: () => ({ name: "Wheat near Lyon", lat: 45.76, lon: 4.84 }),
+  },
+  {
+    toolName: "proposeUpdateField",
+    matches: (text) => /\b(change|update|edit)\b.*\bfield\b/i.test(text),
+    input: () => ({ id: MOCK_FIELD_ID, patch: { crop: "barley" } }),
+  },
+  {
+    toolName: "proposeDeleteField",
+    matches: (text) => /\b(delete|remove)\b.*\bfield\b/i.test(text),
+    input: () => ({ id: MOCK_FIELD_ID }),
   },
   {
     toolName: "listFields",
