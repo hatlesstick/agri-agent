@@ -3,12 +3,12 @@ import { z } from "zod";
 import { fieldIdSchema, fieldInputSchema, fieldPatchSchema, getFieldInputSchema } from "@agri/shared/contracts";
 import type { AgentApprovalsPort, AgentFieldsPort } from "@/modules/agent/agent.types";
 import { userContextSchema } from "@/modules/agent/tools/shared/schemas";
+import { matchFieldName } from "@/modules/agent/tools/shared/name-match";
 
 const PROPOSAL_MINUTES = 240;
 
 async function findByName(fields: AgentFieldsPort, userId: string, name: string) {
-  const wanted = name.trim().toLowerCase();
-  return (await fields.list(userId)).find((field) => field.name.trim().toLowerCase() === wanted) ?? null;
+  return matchFieldName(await fields.list(userId), name);
 }
 
 export type FieldToolPorts = { fields: AgentFieldsPort; approvals: AgentApprovalsPort };
