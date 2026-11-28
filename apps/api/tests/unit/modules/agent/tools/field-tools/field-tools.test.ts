@@ -51,7 +51,19 @@ describe("field tools", () => {
     const found = await run(tools.getField, { id: FIELD_ID }, { toolCallId: "c2", context: { userId: USER, now: NOW } });
     expect(found).toMatchObject({ field: { id: FIELD_ID, lat: 45.76, lon: 4.84 } });
     const missing = await run(tools.getField, { id: "44444444-4444-4444-8444-444444444444" }, { toolCallId: "c3", context: { userId: USER, now: NOW } });
-    expect(missing).toEqual({ error: "field_not_found" });
+    expect(missing).toEqual({ error: "field_not_found", fields: [] });
+  });
+
+  it("getField finds a field by its name regardless of case and surrounding spaces", async () => {
+    const { tools } = fakes();
+    const found = await run(tools.getField, { name: "  wheat NEAR lyon " }, { toolCallId: "c4", context: { userId: USER, now: NOW } });
+    expect(found).toMatchObject({ field: { id: FIELD_ID, lat: 45.76 } });
+  });
+
+  it("getField answers field_not_found with the user's fields when the name does not match", async () => {
+    const { tools } = fakes();
+    const missing = await run(tools.getField, { name: "Barcelona" }, { toolCallId: "c5", context: { userId: USER, now: NOW } });
+    expect(missing).toMatchObject({ error: "field_not_found", fields: [{ id: FIELD_ID }] });
   });
 
   it("proposeSaveField creates a pending field.save action and saves nothing itself", async () => {

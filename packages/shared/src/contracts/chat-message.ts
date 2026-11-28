@@ -19,7 +19,7 @@ export type AgriChatTools = {
   sprayOutlook: { input: SprayOutlookInput; output: SprayOutlookOutput };
   searchDocs: { input: SearchDocsInput; output: SearchDocsOutput };
   listFields: { input: Record<string, never>; output: ListFieldsOutput };
-  getField: { input: { id: string }; output: GetFieldOutput };
+  getField: { input: { id?: string; name?: string }; output: GetFieldOutput };
   proposeSaveField: { input: FieldInput; output: ProposeSaveFieldOutput };
   proposeUpdateField: { input: ProposeUpdateFieldInput; output: ProposeChangeFieldOutput };
   proposeDeleteField: { input: ProposeDeleteFieldInput; output: ProposeChangeFieldOutput };

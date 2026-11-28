@@ -1,10 +1,15 @@
 import { tool } from "ai";
 import { z } from "zod";
-import { fieldIdSchema, fieldInputSchema, fieldPatchSchema } from "@agri/shared/contracts";
+import { fieldIdSchema, fieldInputSchema, fieldPatchSchema, getFieldInputSchema } from "@agri/shared/contracts";
 import type { AgentApprovalsPort, AgentFieldsPort } from "@/modules/agent/agent.types";
 import { userContextSchema } from "@/modules/agent/tools/shared/schemas";
 
 const PROPOSAL_MINUTES = 240;
+
+async function findByName(fields: AgentFieldsPort, userId: string, name: string) {
+  const wanted = name.trim().toLowerCase();
+  return (await fields.list(userId)).find((field) => field.name.trim().toLowerCase() === wanted) ?? null;
+}
 
 export type FieldToolPorts = { fields: AgentFieldsPort; approvals: AgentApprovalsPort };
 
@@ -28,13 +33,16 @@ export function createFieldTools({ fields, approvals }: FieldToolPorts) {
     }),
 
     getField: tool({
-      description: "Get one of the user's saved fields by id, including its coordinates.",
-      inputSchema: z.object({ id: fieldIdSchema }),
+      description: "Get one of the user's saved fields by id or by name, including its coordinates. Pass exactly one of id or name.",
+      inputSchema: getFieldInputSchema,
       contextSchema: userContextSchema,
-      execute: async ({ id }, { context }) => {
+      execute: async (input, { context }) => {
         if (!context.userId) return noUser;
-        const field = await fields.getById(context.userId, id);
-        return field ? { field: { ...summary(field), lat: field.lat, lon: field.lon, notes: field.notes } } : { error: "field_not_found" as const };
+        if (Boolean(input.id) === Boolean(input.name)) return { error: "field_not_found" as const, fields: [] };
+        const field = input.id ? await fields.getById(context.userId, input.id) : await findByName(fields, context.userId, input.name ?? "");
+        if (field) return { field: { ...summary(field), lat: field.lat, lon: field.lon, notes: field.notes } };
+        const known = input.id ? [] : (await fields.list(context.userId)).map(summary);
+        return { error: "field_not_found" as const, fields: known };
       },
     }),
 
