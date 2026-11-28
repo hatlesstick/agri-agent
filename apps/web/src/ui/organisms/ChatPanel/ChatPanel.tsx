@@ -21,7 +21,7 @@ export const ChatPanel: React.FC = () => {
         onNew={chat.startNew}
         onDeleted={() => chat.startNew()}
       />
-      <ChatScroller watch={chat.messages}>
+      <ChatScroller watch={chat.messages} hasOlder={chat.hasOlder} onReachTop={chat.loadOlder}>
         <MessageList messages={chat.messages} lastIsComplete={chat.lastIsComplete} onSuggest={chat.send} />
       </ChatScroller>
       {chat.isBusy && <AgentStatus activity={chat.activity} startedAt={chat.startedAt} />}
