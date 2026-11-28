@@ -1,6 +1,6 @@
 import { afterAll, afterEach, describe, it, vi } from "vitest";
 import { createAgriAgent, createAgentPorts } from "@/modules/agent";
-import { EVAL_USER_ID, evalFieldPorts } from "@tests/evals/support/field-ports";
+import { EVAL_BARLEY_ID, EVAL_USER_ID, evalFieldPorts } from "@tests/evals/support/field-ports";
 import type { AgentTools } from "@/modules/agent/tools";
 import { evalModel, evaluateCase, MOCK, RETRIES_PER_CALL, skipOnMock, tracedRun, type RunOutcome } from "@tests/evals/support/harness";
 import { printEvalReport } from "@tests/evals/support/report";
@@ -13,7 +13,7 @@ const weatherRepository = ports.weather;
 
 const SUITE = "agent evals (tool selection)";
 
-type ExpectedCall = { toolName: keyof AgentTools; city?: string; date?: string };
+type ExpectedCall = { toolName: keyof AgentTools; city?: string; date?: string; fieldId?: string };
 
 type AgentCase = {
   id: string;
@@ -173,6 +173,13 @@ const AGENT_CASES: AgentCase[] = [
     expectedProposal: "field.delete",
   },
   {
+    id: "two fields: 'my barley field' → sprayWindow for that field, not the wheat one",
+    prompt: "Can I spray my barley field tomorrow?",
+    scenario: "calm",
+    runsOnMock: false,
+    expectedCalls: [{ toolName: "sprayWindow", fieldId: EVAL_BARLEY_ID }],
+  },
+  {
     id: "my fields → listFields",
     prompt: "What are my fields?",
     scenario: "calm",
@@ -224,6 +231,7 @@ function evaluateCalls(calls: ToolCall[], expected: AgentCase["expectedCalls"]):
     const input = match.input as Record<string, unknown>;
     if (expectedCall.city && String(input.city).toLowerCase() !== expectedCall.city.toLowerCase()) argumentFailures.push(`city=${String(input.city)}`);
     if (expectedCall.date && !TOMORROW_VALUES.includes(String(input.date))) argumentFailures.push(`date=${String(input.date)}`);
+    if (expectedCall.fieldId && input.fieldId !== expectedCall.fieldId) argumentFailures.push(`fieldId=${String(input.fieldId)}`);
   }
 
   return {
