@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { DATABASE, isUniqueViolation, type DatabaseHandle } from "@/database";
-import { fields } from "@/database/schema";
+import { auditLog, fields } from "@/database/schema";
 import { FieldNameTakenError, type Field, type FieldPatch, type NewField } from "@/modules/fields/fields.types";
 
 const NAME_UNIQUE = "fields_user_id_name_unique";
@@ -56,13 +56,21 @@ export class FieldsRepository {
 
   async update(userId: string, fieldId: string, patch: FieldPatch): Promise<Field | null> {
     try {
-      const [field] = await this.database
-        .get()
-        .update(fields)
-        .set({ ...writable(patch), updatedAt: new Date() })
-        .where(and(eq(fields.userId, userId), eq(fields.id, fieldId)))
-        .returning();
-      return field ?? null;
+      return await this.database.get().transaction(async (tx) => {
+        const [field] = await tx
+          .update(fields)
+          .set({ ...writable(patch), updatedAt: new Date() })
+          .where(and(eq(fields.userId, userId), eq(fields.id, fieldId)))
+          .returning();
+        if (!field) return null;
+        await tx.insert(auditLog).values({
+          userId,
+          actor: "user",
+          action: "field.update",
+          payload: { fieldId, changed: Object.keys(writable(patch)) },
+        });
+        return field;
+      });
     } catch (error) {
       if (patch.name && isUniqueViolation(error, NAME_UNIQUE)) throw new FieldNameTakenError(patch.name.trim());
       throw error;

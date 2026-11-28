@@ -17,6 +17,7 @@
               "action_not_awaiting",
               "action_expired",
               "action_failed",
+              "field_name_taken",
               "daily_limit_reached",
               "blocked_input",
               "spray_window_not_called",
@@ -470,6 +471,67 @@
               }
             },
             "description": "forbidden"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "rate_limited"
+          }
+        },
+        "tags": [
+          "fields"
+        ]
+      }
+    },
+    "/fields/{id}": {
+      "patch": {
+        "operationId": "FieldsController_update",
+        "parameters": [],
+        "responses": {
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "field_name_taken"
           },
           "429": {
             "content": {
