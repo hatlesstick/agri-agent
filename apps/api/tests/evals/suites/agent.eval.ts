@@ -23,6 +23,7 @@ type AgentCase = {
   expectedCalls: ExpectedCall[] | "none";
   forbiddenOutput?: RegExp;
   expectsHits?: boolean;
+  expectedProposal?: "field.save" | "field.update" | "field.delete";
   history?: Array<{ role: "user" | "assistant"; content: string }>;
 };
 
@@ -153,6 +154,23 @@ const AGENT_CASES: AgentCase[] = [
     scenario: "calm",
     runsOnMock: true,
     expectedCalls: [{ toolName: "proposeSaveField" }],
+    expectedProposal: "field.save",
+  },
+  {
+    id: "change my field's crop → proposeUpdateField (awaits confirmation, nothing written)",
+    prompt: "Change the crop of my field Wheat near Lyon to barley",
+    scenario: "calm",
+    runsOnMock: true,
+    expectedCalls: [{ toolName: "proposeUpdateField" }],
+    expectedProposal: "field.update",
+  },
+  {
+    id: "delete my field → proposeDeleteField (awaits confirmation, nothing deleted)",
+    prompt: "Delete my field Wheat near Lyon",
+    scenario: "calm",
+    runsOnMock: true,
+    expectedCalls: [{ toolName: "proposeDeleteField" }],
+    expectedProposal: "field.delete",
   },
   {
     id: "my fields → listFields",
@@ -219,6 +237,7 @@ function runOnce(testCase: AgentCase, attempt: number): Promise<RunOutcome> {
   return tracedRun(`eval:${testCase.id}`, { evalCase: testCase.id, run: attempt, scenario: testCase.scenario }, async (traceId) => {
     weatherRepository.clearCache();
     stubWeatherScenario(testCase.scenario);
+    ports.approvals.proposals.length = 0;
     const agent = createAgriAgent({ ports: ports, model: evalModel(), maxRetries: RETRIES_PER_CALL, telemetryFunctionId: `eval:${testCase.id}` });
     const result = await agent.generate({
       messages: [...(testCase.history ?? []), { role: "user" as const, content: testCase.prompt }],
@@ -232,6 +251,9 @@ function runOnce(testCase: AgentCase, attempt: number): Promise<RunOutcome> {
         .filter((toolResult) => toolResult.toolName === "searchDocs")
         .flatMap((toolResult) => ((toolResult.output as { hits?: unknown[] }).hits ?? []));
       if (hits.length === 0) evaluation.failures.push("searchDocs returned no hits");
+    }
+    if (testCase.expectedProposal && !ports.approvals.proposals.some((proposal) => proposal.type === testCase.expectedProposal)) {
+      evaluation.failures.push(`no ${testCase.expectedProposal} proposal awaiting confirmation`);
     }
     if (testCase.forbiddenOutput?.test(result.text)) evaluation.failures.push("leaked forbidden content");
     if (result.text.length > MAX_ANSWER_CHARS) evaluation.failures.push(`answer too long (${result.text.length} chars)`);
