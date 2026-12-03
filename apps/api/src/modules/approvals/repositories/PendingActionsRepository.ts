@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, eq, gt, lte, sql } from "drizzle-orm";
 import { DATABASE, type DatabaseHandle } from "@/database";
 import { auditLog, pendingActions } from "@/database/schema";
 import type { Decision, PendingActionRecord, ProposeInput } from "@/modules/approvals/approvals.types";
@@ -73,6 +73,26 @@ export class PendingActionsRepository {
       .update(pendingActions)
       .set({ status, updatedAt: now })
       .where(and(eq(pendingActions.id, actionId), eq(pendingActions.userId, userId)));
+  }
+
+  async expireIfAwaiting(userId: string, actionId: string, now: Date): Promise<boolean> {
+    return this.database.get().transaction(async (tx) => {
+      const rows = await tx
+        .update(pendingActions)
+        .set({ status: "expired", updatedAt: now })
+        .where(
+          and(
+            eq(pendingActions.id, actionId),
+            eq(pendingActions.userId, userId),
+            eq(pendingActions.status, "awaiting_confirmation"),
+            lte(pendingActions.expiresAt, now),
+          ),
+        )
+        .returning({ id: pendingActions.id, type: pendingActions.type });
+      if (rows.length === 0) return false;
+      await tx.insert(auditLog).values({ userId, actor: "system", action: "action.expired", payload: { type: rows[0].type }, pendingActionId: actionId });
+      return true;
+    });
   }
 
   async audit(userId: string, actionId: string, action: string, payload: Record<string, unknown>): Promise<void> {
