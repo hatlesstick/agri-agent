@@ -19,9 +19,9 @@ describe("the Inngest endpoint", () => {
     else process.env.INNGEST_DEV = previous;
   });
 
-  it("is mounted at /inngest and registers both functions (public as /api/inngest through the web rewrite)", async () => {
+  it("is mounted at /inngest and registers all three functions (public as /api/inngest through the web rewrite)", async () => {
     const response = await request(app.getHttpServer()).get("/inngest");
     expect(response.status).toBe(200);
-    expect(response.body).toMatchObject({ mode: "dev", function_count: 2 });
+    expect(response.body).toMatchObject({ mode: "dev", function_count: 3 });
   });
 });
