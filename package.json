@@ -28,6 +28,10 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild"
-    ]
+    ],
+    "overrides": {
+      "@opentelemetry/exporter-trace-otlp-http": "0.223.2",
+      "@opentelemetry/otlp-exporter-base": "0.223.2"
+    }
   }
 }

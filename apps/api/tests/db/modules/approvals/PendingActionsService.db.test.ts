@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { PendingActionsRepository } from "@/modules/approvals/repositories/PendingActionsRepository";
+import { PendingActionsSystemRepository } from "@/modules/approvals/repositories/PendingActionsSystemRepository";
 import { PendingActionsService } from "@/modules/approvals/PendingActionsService";
 import type { ActionExecutor } from "@/modules/approvals/approvals.types";
 import { IdentitiesRepository } from "@/modules/identity";
@@ -21,7 +22,7 @@ describe("PendingActionsService", () => {
   beforeAll(async () => {
     test = await testDatabase();
     repository = new PendingActionsRepository(databaseHandle(test.db));
-    service = new PendingActionsService(repository);
+    service = new PendingActionsService(repository, new PendingActionsSystemRepository(databaseHandle(test.db)), { created: async () => undefined, decided: async () => undefined });
   });
 
   beforeEach(async () => {

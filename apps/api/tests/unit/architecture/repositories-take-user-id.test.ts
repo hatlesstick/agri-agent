@@ -12,7 +12,7 @@ function repositoryFiles(directory: string): string[] {
   });
 }
 
-const SHARED_CORPUS_REPOSITORIES = ["/modules/rag/repositories/DocChunksRepository.ts"];
+const SHARED_CORPUS_REPOSITORIES = ["/modules/rag/repositories/DocChunksRepository.ts", "/modules/approvals/repositories/PendingActionsSystemRepository.ts"];
 
 const METHOD = /^ {2}(?:async\s+)?(\w+)\(([^)]*)\)/gm;
 

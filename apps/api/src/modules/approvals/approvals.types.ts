@@ -33,3 +33,8 @@ export type DecideResult =
   | { ok: false; reason: "not_found" | "not_awaiting" | "expired" | "execution_failed" };
 
 export type ActionExecutor = (action: PendingActionRecord) => Promise<void>;
+
+export type ActionEventsPort = {
+  created(action: { id: string; userId: string; expiresAt: Date }): Promise<void>;
+  decided(action: { id: string; userId: string }): Promise<void>;
+};
