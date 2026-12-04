@@ -54,6 +54,29 @@ export class ConversationsRepository {
     });
   }
 
+  async findOrCreateChat(userId: string, externalChatId: string, now: Date): Promise<ConversationRecord> {
+    const [existing] = await this.database
+      .get()
+      .select()
+      .from(conversations)
+      .where(and(eq(conversations.channel, "telegram"), eq(conversations.externalChatId, externalChatId)))
+      .limit(1);
+    if (existing) return existing;
+    await this.database
+      .get()
+      .insert(conversations)
+      .values({ userId, channel: "telegram", externalChatId, title: null, createdAt: now, updatedAt: now })
+      .onConflictDoNothing();
+    const [created] = await this.database
+      .get()
+      .select()
+      .from(conversations)
+      .where(and(eq(conversations.channel, "telegram"), eq(conversations.externalChatId, externalChatId)))
+      .limit(1);
+    if (!created || created.userId !== userId) throw new Error("telegram chat belongs to another user");
+    return created;
+  }
+
   async find(userId: string, id: string): Promise<ConversationRecord | null> {
     const rows = await this.database.get().select().from(conversations).where(and(eq(conversations.id, id), eq(conversations.userId, userId)));
     return rows[0] ?? null;

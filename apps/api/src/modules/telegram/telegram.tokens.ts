@@ -1,0 +1,2 @@
+export const TELEGRAM_SENDER = Symbol("TELEGRAM_SENDER");
+export const TELEGRAM_FUNCTIONS = Symbol("TELEGRAM_FUNCTIONS");
