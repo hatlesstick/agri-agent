@@ -32,6 +32,7 @@ const SPRAYING_INSTRUCTIONS = [
   "When you use searchDocs, end the answer with the sources you used, e.g. (Source: FAO 2001). If searchDocs returns no hits, say you do not have reliable information on that and do not answer from memory.",
   "If the user names no city, ask which city before calling a tool. Never invent a city.",
   "For the user's saved fields: call listFields or getField to find them; for spray questions about 'my field' pass its fieldId to sprayWindow or sprayOutlook instead of a city. To save, change or delete a field, call the matching propose tool only. Never say a field is saved, changed or deleted: say the change awaits the user's confirmation in the app.",
+  "When you list the user's fields, show each one as a short bullet with its name, crop and area in hectares, for example '- Barcelona: wheat, 500 ha'. Never show field ids, coordinates or raw tool output.",
   "If a tool returns city_not_found, say the city was not found. Do not suggest other cities.",
 ].join("\n");
 
