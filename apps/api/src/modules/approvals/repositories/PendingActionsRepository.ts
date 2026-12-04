@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, eq, gt, lte, sql } from "drizzle-orm";
+import { and, eq, gt, gte, lte, sql } from "drizzle-orm";
 import { DATABASE, type DatabaseHandle } from "@/database";
 import { auditLog, pendingActions } from "@/database/schema";
 import type { Decision, PendingActionRecord, ProposeInput } from "@/modules/approvals/approvals.types";
@@ -33,6 +33,23 @@ export class PendingActionsRepository {
       throw new Error("idempotency key reused for a different action");
     }
     return toRecord(existing);
+  }
+
+  async listAwaitingSince(userId: string, since: Date, now: Date): Promise<PendingActionRecord[]> {
+    const rows = await this.database
+      .get()
+      .select()
+      .from(pendingActions)
+      .where(
+        and(
+          eq(pendingActions.userId, userId),
+          eq(pendingActions.status, "awaiting_confirmation"),
+          gt(pendingActions.expiresAt, now),
+          gte(pendingActions.createdAt, since),
+        ),
+      )
+      .orderBy(pendingActions.createdAt);
+    return rows.map(toRecord);
   }
 
   async listAwaiting(userId: string, now: Date): Promise<PendingActionRecord[]> {

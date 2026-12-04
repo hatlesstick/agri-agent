@@ -10,7 +10,26 @@ const update = (overrides: Record<string, unknown> = {}) => ({
 
 describe("parseTelegramUpdate", () => {
   it("reads a private text message", () => {
-    expect(parseTelegramUpdate(update())).toEqual({ updateId: 100, chatId: 555, fromId: 555, messageId: 7, text: "Чи можна обприскувати в Lyon завтра?" });
+    expect(parseTelegramUpdate(update())).toEqual({
+      kind: "message",
+      event: { updateId: 100, chatId: 555, fromId: 555, messageId: 7, text: "Чи можна обприскувати в Lyon завтра?", location: null },
+    });
+  });
+
+  it("reads a shared location as a message with coordinates", () => {
+    const parsed = parseTelegramUpdate(update({ text: undefined, location: { latitude: 45.76, longitude: 4.84 } }));
+    expect(parsed).toMatchObject({ kind: "message", event: { text: null, location: { latitude: 45.76, longitude: 4.84 } } });
+  });
+
+  it("reads a button press as a callback", () => {
+    const parsed = parseTelegramUpdate({
+      update_id: 101,
+      callback_query: { id: "cb1", from: { id: 555 }, data: "ok:22222222-2222-4222-8222-222222222222", message: { message_id: 9, chat: { id: 555, type: "private" } } },
+    });
+    expect(parsed).toEqual({
+      kind: "callback",
+      event: { updateId: 101, callbackId: "cb1", chatId: 555, fromId: 555, messageId: 9, data: "ok:22222222-2222-4222-8222-222222222222" },
+    });
   });
 
   it("ignores group messages, non-text updates and malformed bodies", () => {
