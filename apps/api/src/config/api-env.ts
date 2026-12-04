@@ -21,6 +21,8 @@ const apiEnvSchema = z.object({
   LANGFUSE_BASE_URL: httpsUrl.default("https://cloud.langfuse.com"),
   LANGFUSE_ENVIRONMENT: z.string().regex(/^[a-z0-9-_]+$/).default("development"),
   DAILY_TOKEN_LIMIT: z.coerce.number().int().positive().max(100_000_000).default(200_000),
+  TELEGRAM_BOT_TOKEN: z.string().min(1).optional(),
+  TELEGRAM_WEBHOOK_SECRET: z.string().min(32).optional(),
   INNGEST_EVENT_KEY: z.string().min(1).optional(),
   INNGEST_SIGNING_KEY: z.string().min(1).optional(),
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().max(1000).default(10),

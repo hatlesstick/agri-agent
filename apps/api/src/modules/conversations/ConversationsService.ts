@@ -60,6 +60,10 @@ export class ConversationsService {
     if (!(await this.conversations.find(userId, id))) throw problem("not_found", 404);
   }
 
+  async ensureChat(userId: string, externalChatId: string, now: Date): Promise<string> {
+    return (await this.conversations.findOrCreateChat(userId, externalChatId, now)).id;
+  }
+
   async recordUserMessage(userId: string, id: string, parts: unknown[], now: Date): Promise<void> {
     const saved = await this.conversations.append(userId, id, { title: titleFrom(parts), updatedAt: now, messages: [message("user", parts, now)] });
     if (!saved) throw problem("not_found", 404);
