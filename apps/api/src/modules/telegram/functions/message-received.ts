@@ -12,7 +12,7 @@ export type MessageReceivedDeps = {
   identities: { findOrCreateUser(input: { provider: "telegram"; externalId: string }): Promise<{ userId: string }> };
   conversations: { ensureChat(userId: string, externalChatId: string, now: Date): Promise<string> };
   replier: { answer(input: { userId: string; conversationId: string; text: string; now: Date }): Promise<string> };
-  linker: { redeem(code: string, telegramUserId: string): Promise<"linked" | "same_user" | "invalid"> };
+  linker: { redeem(code: string, telegramUserId: string): Promise<"linked" | "same_user" | "invalid" | "not_mergeable"> };
   actions: {
     propose(input: { userId: string; channel: "telegram"; type: "field.save"; payload: Record<string, unknown>; expiresAt: Date; idempotencyKey: string }): Promise<PendingLike>;
     listAwaitingSince(userId: string, since: Date, now: Date): Promise<PendingLike[]>;

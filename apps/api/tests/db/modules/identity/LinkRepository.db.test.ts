@@ -71,6 +71,18 @@ describe("account link", () => {
     expect(await identities.findUserId("telegram", "555")).toBe(telegram);
   });
 
+  it("refuses to merge a Telegram account that has another sign-in, and moves nothing", async () => {
+    await identities.attach(telegram, "google", "google-sub-1");
+    await fields.create(telegram, { ...FIELD, name: "Barley near Berlin" });
+    const code = newLinkCode();
+    await links.issue(web, hashLinkCode(code), FUTURE, NOW);
+    expect(await links.redeem(hashLinkCode(code), telegram, LATER)).toBe("not_mergeable");
+    expect(await identities.findUserId("google", "google-sub-1")).toBe(telegram);
+    expect(await identities.findUserId("telegram", "555")).toBe(telegram);
+    expect((await fields.list(telegram)).map((field) => field.name)).toEqual(["Barley near Berlin"]);
+    expect(await links.redeem(hashLinkCode(code), telegram, LATER)).toBe("not_mergeable");
+  });
+
   it("reports the same user when the code belongs to the account already linked", async () => {
     const code = newLinkCode();
     await links.issue(telegram, hashLinkCode(code), FUTURE, NOW);

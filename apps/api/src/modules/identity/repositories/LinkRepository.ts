@@ -1,9 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import { DATABASE, type DatabaseHandle } from "@/database";
 import { conversations, fields, identities, linkCodes, pendingActions, auditLog, usageDaily } from "@/database/schema";
 
-export type RedeemOutcome = "linked" | "same_user" | "invalid";
+export type RedeemOutcome = "linked" | "same_user" | "invalid" | "not_mergeable";
 
 @Injectable()
 export class LinkRepository {
@@ -24,6 +24,14 @@ export class LinkRepository {
         .where(and(eq(linkCodes.codeHash, codeHash), isNull(linkCodes.usedAt), gt(linkCodes.expiresAt, now)))
         .limit(1);
       if (!code) return "invalid";
+      if (code.userId !== fromUserId) {
+        const [other] = await tx
+          .select({ id: identities.id })
+          .from(identities)
+          .where(and(eq(identities.userId, fromUserId), ne(identities.provider, "telegram")))
+          .limit(1);
+        if (other) return "not_mergeable";
+      }
       const claimed = await tx
         .update(linkCodes)
         .set({ usedAt: now })
@@ -56,6 +64,6 @@ async function mergeUser(tx: Tx, from: string, to: string, now: Date): Promise<v
       output_tokens = usage_daily.output_tokens + excluded.output_tokens,
       cost_usd = usage_daily.cost_usd + excluded.cost_usd`);
   await tx.delete(usageDaily).where(eq(usageDaily.userId, from));
-  await tx.update(identities).set({ userId: to }).where(eq(identities.userId, from));
+  await tx.update(identities).set({ userId: to }).where(and(eq(identities.userId, from), eq(identities.provider, "telegram")));
   await tx.delete(linkCodes).where(eq(linkCodes.userId, from));
 }
