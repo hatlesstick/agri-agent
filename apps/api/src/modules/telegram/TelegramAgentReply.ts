@@ -25,17 +25,22 @@ export class TelegramAgentReply {
     }
     const spent: TokenUsage = { inputTokens: 0, outputTokens: 0 };
     const agent = createAgriAgent({ ports: this.ports, telemetryFunctionId: "telegram" });
-    const result = await agent.generate({
-      messages: [{ role: "user", content: text }],
-      options: { now, userId },
-      timeout: AGENT_TIMEOUT_MS,
-      onStepEnd: ({ usage }) => {
-        spent.inputTokens += usage.inputTokens ?? 0;
-        spent.outputTokens += usage.outputTokens ?? 0;
-      },
-    });
-    await this.usage.record(userId, now, spent);
-    const reply = result.text.trim() || EMPTY_REPLY;
+    let replyText: string;
+    try {
+      const result = await agent.generate({
+        messages: [{ role: "user", content: text }],
+        options: { now, userId },
+        timeout: AGENT_TIMEOUT_MS,
+        onStepEnd: ({ usage }) => {
+          spent.inputTokens += usage.inputTokens ?? 0;
+          spent.outputTokens += usage.outputTokens ?? 0;
+        },
+      });
+      replyText = result.text;
+    } finally {
+      await this.usage.record(userId, now, spent);
+    }
+    const reply = replyText.trim() || EMPTY_REPLY;
     await this.conversations.recordUserMessage(userId, conversationId, [{ type: "text", text }], now);
     await this.conversations.recordAssistantMessage(userId, conversationId, [{ type: "text", text: reply }], now);
     return reply;
