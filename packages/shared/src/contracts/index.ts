@@ -3,6 +3,7 @@ export * from "@/contracts/auth";
 export * from "@/contracts/chat";
 export * from "@/contracts/conversations";
 export * from "@/contracts/fields";
+export * from "@/contracts/link";
 export * from "@/contracts/chat-message";
 export * from "@/contracts/errors";
 export * from "@/contracts/me";
