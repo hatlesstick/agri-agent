@@ -1,6 +1,7 @@
 import { TELEGRAM_MESSAGE, type InngestClient } from "@/common/inngest";
 import { splitForTelegram } from "@/modules/telegram/domain/split-message";
 import { describePending, pendingRows } from "@/modules/telegram/domain/pending-buttons";
+import { LINK_HELP, LINK_REPLY } from "@/modules/telegram/domain/link-replies";
 import type { TelegramButton, TelegramMessageEvent, TelegramSender } from "@/modules/telegram/telegram.types";
 
 const LOCATION_TTL_MS = 4 * 60 * 60 * 1000;
@@ -11,6 +12,7 @@ export type MessageReceivedDeps = {
   identities: { findOrCreateUser(input: { provider: "telegram"; externalId: string }): Promise<{ userId: string }> };
   conversations: { ensureChat(userId: string, externalChatId: string, now: Date): Promise<string> };
   replier: { answer(input: { userId: string; conversationId: string; text: string; now: Date }): Promise<string> };
+  linker: { redeem(code: string, telegramUserId: string): Promise<"linked" | "same_user" | "invalid"> };
   actions: {
     propose(input: { userId: string; channel: "telegram"; type: "field.save"; payload: Record<string, unknown>; expiresAt: Date; idempotencyKey: string }): Promise<PendingLike>;
     listAwaitingSince(userId: string, since: Date, now: Date): Promise<PendingLike[]>;
@@ -18,7 +20,7 @@ export type MessageReceivedDeps = {
   sender: TelegramSender;
 };
 
-export function createMessageReceived(client: InngestClient, { identities, conversations, replier, actions, sender }: MessageReceivedDeps) {
+export function createMessageReceived(client: InngestClient, { identities, conversations, replier, linker, actions, sender }: MessageReceivedDeps) {
   return client.createFunction(
     { id: "telegram-message-received", triggers: [{ event: TELEGRAM_MESSAGE }], concurrency: { limit: 1, key: "event.data.chatId" } },
     async ({ event, step }) => {
@@ -26,6 +28,17 @@ export function createMessageReceived(client: InngestClient, { identities, conve
       const { userId } = await step.run("resolve-user", () =>
         identities.findOrCreateUser({ provider: "telegram", externalId: String(message.fromId) }),
       );
+      const linkCommand = /^\/link(?:\s+([A-Za-z0-9]+))?\s*$/i.exec((message.text ?? "").trim());
+      if (linkCommand) {
+        const code = linkCommand[1];
+        if (!code) {
+          await step.run("reply-link-help", () => sender.sendText(message.chatId, LINK_HELP));
+          return { chatId: message.chatId, link: "help" };
+        }
+        const outcome = await step.run("link", () => linker.redeem(code, userId));
+        await step.run("reply-link", () => sender.sendText(message.chatId, LINK_REPLY[outcome]));
+        return { chatId: message.chatId, link: outcome };
+      }
       const conversationId = await step.run("resolve-chat", () => conversations.ensureChat(userId, String(message.chatId), new Date()));
       await step.run("typing", () => sender.typing(message.chatId).catch(() => undefined));
 

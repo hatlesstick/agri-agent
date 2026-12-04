@@ -13,6 +13,7 @@ function build(overrides: { reply?: string; pending?: Array<{ id: string; type: 
     identities: { findOrCreateUser: vi.fn(async () => ({ userId: "u1" })) },
     conversations: { ensureChat: vi.fn(async () => "conv1") },
     replier: { answer: vi.fn(async () => overrides.reply ?? "Так, можна.") },
+    linker: { redeem: vi.fn(async (code: string, telegramUserId: string) => (code && telegramUserId ? ("linked" as const) : ("invalid" as const))) },
     actions: {
       propose: vi.fn(async () => ({ id: "33333333-3333-4333-8333-333333333333", type: "field.save", payload: { name: "Місце 45.760, 4.840" } })),
       listAwaitingSince: vi.fn(async () => overrides.pending ?? []),
@@ -59,5 +60,22 @@ describe("telegram message function", () => {
     const { fn, sender, run } = build({ sender: { typing: vi.fn(async () => Promise.reject(new Error("telegram down"))) } });
     await fn.handler({ event: { data: EVENT }, step: { run } });
     expect(sender.sendText).toHaveBeenCalled();
+  });
+
+  it("links the Telegram account when a code is sent with /link", async () => {
+    const { fn, deps, sender, run } = build();
+    const result = await fn.handler({ event: { data: { ...EVENT, text: "/link ABC23DEFG" } }, step: { run } });
+    expect(deps.linker.redeem).toHaveBeenCalledWith("ABC23DEFG", "u1");
+    expect(deps.replier.answer).not.toHaveBeenCalled();
+    expect(sender.sendText).toHaveBeenCalledWith(555, expect.stringContaining("з'єднано"));
+    expect(result).toEqual({ chatId: 555, link: "linked" });
+  });
+
+  it("explains how to link when /link has no code", async () => {
+    const { fn, deps, sender, run } = build();
+    const result = await fn.handler({ event: { data: { ...EVENT, text: "/link" } }, step: { run } });
+    expect(deps.linker.redeem).not.toHaveBeenCalled();
+    expect(sender.sendText).toHaveBeenCalledWith(555, expect.stringContaining("/link КОД"));
+    expect(result).toEqual({ chatId: 555, link: "help" });
   });
 });

@@ -79,6 +79,20 @@
         ]
       }
     },
+    "/account/link-code": {
+      "post": {
+        "operationId": "IdentityLinkController_issue",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "account"
+        ]
+      }
+    },
     "/approvals": {
       "get": {
         "operationId": "ApprovalsController_list",
@@ -901,6 +915,20 @@
         },
         "tags": [
           "spray-check"
+        ]
+      }
+    },
+    "/telegram/webhook": {
+      "post": {
+        "operationId": "TelegramController_webhook",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "telegram"
         ]
       }
     }

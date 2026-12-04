@@ -8,6 +8,7 @@ import { useT } from "@/ui/hooks/useT";
 import { AccountMenu } from "@/ui/molecules/AccountMenu";
 import { LocaleSwitch } from "@/ui/organisms/LocaleSwitch";
 import { ThemeSwitch } from "@/ui/organisms/ThemeSwitch";
+import { TelegramLink } from "@/ui/organisms/TelegramLink";
 
 export const AccountPanel: React.FC = () => {
   const account = useAccount();
@@ -33,6 +34,7 @@ export const AccountPanel: React.FC = () => {
             <span className="text-sm">{t("locale.label")}</span>
             <LocaleSwitch />
           </div>
+          {account.me?.signedIn ? <TelegramLink /> : null}
           <ForgetMyData pending={forget.pending} failed={forget.failed} result={forget.result} onConfirm={forget.run} />
         </div>
       }

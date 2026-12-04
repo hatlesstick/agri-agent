@@ -14,9 +14,12 @@ import { API_ENV } from "@/config";
 import { SessionController } from "@/modules/identity/SessionController";
 import { SessionGuard } from "@/modules/identity/session/SessionGuard";
 import { SessionService } from "@/modules/identity/session/SessionService";
+import { IdentityLinkController } from "@/modules/identity/IdentityLinkController";
+import { IdentityLinkService } from "@/modules/identity/IdentityLinkService";
+import { LinkRepository } from "@/modules/identity/repositories/LinkRepository";
 
 @Module({
-  controllers: [SessionController, AuthController, MeController],
+  controllers: [SessionController, AuthController, MeController, IdentityLinkController],
   providers: [
     { provide: USERS_REPOSITORY, useClass: UsersRepository },
     { provide: IDENTITIES_REPOSITORY, useClass: IdentitiesRepository },
@@ -25,8 +28,10 @@ import { SessionService } from "@/modules/identity/session/SessionService";
     SessionGuard,
     OAuthService,
     AccountService,
+    LinkRepository,
+    IdentityLinkService,
     { provide: OAUTH_RUNTIME, inject: [API_ENV], useFactory: (env: ApiEnv) => createOAuthRuntime(env) },
   ],
-  exports: [USERS_REPOSITORY, IDENTITIES_REPOSITORY, SESSIONS_REPOSITORY, SessionService, SessionGuard],
+  exports: [USERS_REPOSITORY, IDENTITIES_REPOSITORY, SESSIONS_REPOSITORY, SessionService, SessionGuard, IdentityLinkService],
 })
 export class IdentityModule {}

@@ -5,7 +5,7 @@ import { AgentModule } from "@/modules/agent";
 import { ApprovalsModule, PendingActionsService, fieldExecutors, type ActionExecutor } from "@/modules/approvals";
 import { ConversationsModule, ConversationsService } from "@/modules/conversations";
 import { FIELDS_REPOSITORY, FieldsModule, type FieldsRepository } from "@/modules/fields";
-import { IDENTITIES_REPOSITORY, IdentityModule } from "@/modules/identity";
+import { IDENTITIES_REPOSITORY, IdentityLinkService, IdentityModule } from "@/modules/identity";
 import { UsageModule } from "@/modules/usage";
 import { GrammyTelegramSender } from "@/modules/telegram/adapters/GrammyTelegramSender";
 import { createCallbackReceived } from "@/modules/telegram/functions/callback-received";
@@ -30,7 +30,7 @@ import type { IdentitiesPort } from "@/modules/identity";
     },
     {
       provide: TELEGRAM_FUNCTIONS,
-      inject: [INNGEST_CLIENT, IDENTITIES_REPOSITORY, ConversationsService, TelegramAgentReply, TELEGRAM_SENDER, PendingActionsService, FIELDS_REPOSITORY],
+      inject: [INNGEST_CLIENT, IDENTITIES_REPOSITORY, ConversationsService, TelegramAgentReply, TELEGRAM_SENDER, PendingActionsService, FIELDS_REPOSITORY, IdentityLinkService],
       useFactory: (
         client: InngestClient,
         identities: IdentitiesPort,
@@ -39,11 +39,12 @@ import type { IdentitiesPort } from "@/modules/identity";
         sender: TelegramSender | null,
         actions: PendingActionsService,
         fields: FieldsRepository,
+        links: IdentityLinkService,
       ) => {
         if (!sender) return [];
         const executors: Record<string, ActionExecutor> = fieldExecutors(fields);
         return [
-          createMessageReceived(client, { identities, conversations, replier, actions, sender }),
+          createMessageReceived(client, { identities, conversations, replier, linker: links, actions, sender }),
           createCallbackReceived(client, { identities, decider: actions, executors, sender }),
         ];
       },
