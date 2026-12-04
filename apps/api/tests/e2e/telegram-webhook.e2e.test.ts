@@ -35,7 +35,7 @@ describe("POST /telegram/webhook", () => {
     expect(send).toHaveBeenCalledWith({
       id: "tg-100",
       name: "telegram/message.received",
-      data: { updateId: 100, chatId: 555, fromId: 555, messageId: 7, text: "Привіт" },
+      data: { updateId: 100, chatId: 555, fromId: 555, messageId: 7, text: "Привіт", location: null },
     });
   });
 

@@ -20,6 +20,10 @@ export class PendingActionsService {
     return record;
   }
 
+  listAwaitingSince(userId: string, since: Date, now: Date): Promise<PendingActionRecord[]> {
+    return this.repository.listAwaitingSince(userId, since, now);
+  }
+
   expireIfAwaiting(userId: string, actionId: string, now: Date): Promise<boolean> {
     return this.repository.expireIfAwaiting(userId, actionId, now);
   }
