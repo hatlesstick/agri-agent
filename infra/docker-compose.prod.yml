@@ -11,16 +11,38 @@ services:
     image: caddy:2.10-alpine
     environment:
       API_SITE_ADDRESS: ${API_SITE_ADDRESS:?set API_SITE_ADDRESS in .env}
+      MONITOR_SITE_ADDRESS: ${MONITOR_SITE_ADDRESS:?set MONITOR_SITE_ADDRESS in .env}
+      MONITOR_BASIC_AUTH_USER: ${MONITOR_BASIC_AUTH_USER:?set MONITOR_BASIC_AUTH_USER in .env}
+      MONITOR_BASIC_AUTH_HASH: ${MONITOR_BASIC_AUTH_HASH:?set MONITOR_BASIC_AUTH_HASH in .env}
     ports:
       - ${CADDY_HTTP_BIND:-80}:80
       - ${CADDY_HTTPS_BIND:-443}:443
       - ${CADDY_HTTPS_BIND:-443}:443/udp
+      - ${MONITOR_HTTPS_BIND:-8443}:8443
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
     depends_on:
       - api
+      - netdata
+    logging: *logging
+    restart: unless-stopped
+
+  netdata:
+    image: netdata/netdata:v2.13.0
+    hostname: vps
+    pid: host
+    environment:
+      DO_NOT_TRACK: "1"
+      NETDATA_DISABLE_CLOUD: "1"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /etc/os-release:/host/etc/os-release:ro
+      - netdata-lib:/var/lib/netdata
+      - netdata-cache:/var/cache/netdata
+    mem_limit: 512m
     logging: *logging
     restart: unless-stopped
 
@@ -61,3 +83,5 @@ volumes:
   caddy-data:
   caddy-config:
   db-data:
+  netdata-lib:
+  netdata-cache:
