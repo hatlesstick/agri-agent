@@ -30,7 +30,7 @@ services:
     restart: unless-stopped
 
   netdata:
-    image: netdata/netdata:v2.13.0
+    image: netdata/netdata:v1.47.5
     hostname: vps
     pid: host
     environment:
