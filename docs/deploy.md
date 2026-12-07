@@ -46,7 +46,7 @@ nano api.env    # from infra/api.env.example
 chmod 600 .env api.env
 ```
 
-- `.env`: `API_IMAGE=ghcr.io/<owner>/agri-api`, `API_TAG=` (left empty; `deploy.sh` writes it), `API_SITE_ADDRESS=api.<domain>`, `POSTGRES_USER`, `POSTGRES_PASSWORD` (URL-safe, e.g. `openssl rand -hex 24`), `POSTGRES_DB`.
+- `.env`: `API_IMAGE=ghcr.io/<owner>/agri-api`, `API_TAG=` (left empty; `deploy.sh` writes it), `API_SITE_ADDRESS=api.<domain>`, `ACME_EMAIL` (Let's Encrypt expiry notices; required since Stage 2.8, a deploy fails until it is set), `POSTGRES_USER`, `POSTGRES_PASSWORD` (URL-safe, e.g. `openssl rand -hex 24`), `POSTGRES_DB`.
 - `api.env`: `PROXY_AUTH_SECRET` (`openssl rand -hex 32`, the same value goes to Vercel), `AI_GATEWAY_API_KEY`, `OPEN_METEO_GEOCODING_URL`, `OPEN_METEO_FORECAST_URL`, optional Langfuse keys and rate limits. `NODE_ENV`, `PORT`, `TRUSTED_PROXY_HOPS=1` and `DATABASE_URL` are set by Compose.
 
 ## 4. GitHub
@@ -111,6 +111,10 @@ Ingest calls the embeddings gateway, which allows 5 requests per minute. Each do
 ## Swagger
 
 Production serves Swagger UI at `/docs` and `/openapi.json` because `api.env` sets `SWAGGER_ENABLED=1` (developer decision: the same contract is already public in `apps/api/openapi.json`; browser routes still answer 403 without `X-Proxy-Auth`). Remove the line and redeploy to hide it.
+
+## Operations
+
+Firewall, containers, secrets, backups and the restore drill are in [ops.md](ops.md).
 
 ## Checking production
 

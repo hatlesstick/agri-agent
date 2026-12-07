@@ -24,12 +24,11 @@ Known gaps that are deliberately deferred. Each item says where it is planned to
 ## Production and infrastructure
 | Item | Risk if left | Planned |
 |---|---|---|
-| No memory / CPU limits, `no-new-privileges` or `cap_drop` on the `api` container | A runaway process can starve Postgres and Caddy | 2.8 |
-| No ACME contact email in the Caddyfile | No expiry warnings from Let's Encrypt | 2.8 |
+| `db` has a memory limit but no `cap_drop` (the official Postgres entrypoint needs root to fix volume ownership) | A compromised database container keeps more privileges than needed | accepted; revisit with a non-root Postgres image |
 | `pgvector/pgvector:pg17` tag is not pinned to a digest | A silent image change on the next pull | 2.4 (DB image moves to pgvector + PostGIS anyway) |
 | Stack files are uploaded by `scp` outside the deploy lock | A manual deploy racing a workflow upload can mix file versions | 2.8 |
-| No off-site backups (only pre-deploy snapshots on the same disk) and no tested restore drill | Losing the VPS loses the data | 2.8 (nightly `pg_dump` to Cloudflare R2) |
-| No uptime monitor or spend alerts | Outages noticed by users first | 2.8 |
+| Backups: nightly to R2 (`agri`) and a first restore drill passed on 2026-12-07; the passphrase must also be stored off the VPS | Losing the passphrase makes the backups unreadable | 2.8 (`docs/ops.md` §4); passphrase copy is a developer task |
+| No external uptime monitor; AI Gateway spend alert threshold not set | Outages noticed by users first; spend overrun noticed late | 2.8 (`docs/ops.md` §5, needs a choice of service and dashboard access) |
 | API runs on the OVH host name, no own domain | Moving to a domain changes cookie host and OAuth callbacks | When a domain is bought |
 | `check-production.sh --stream` checks incremental delivery only, not Vercel vs direct time to first byte; the smoke test cannot prove `flush_interval` (Caddy flushes SSE on its own) | A future buffering proxy could slip through | any |
 | `deploy` user is in the `docker` group (root-equivalent); key files are owned by `deploy` | A stolen deploy key is a host compromise | Step 5 (restricted deploy command via sudo) |

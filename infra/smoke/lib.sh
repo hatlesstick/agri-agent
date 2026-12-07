@@ -27,15 +27,22 @@ prepare_stack() {
   local tag="$1"
   [ -f "$ROOT/infra/docker-compose.prod.yml" ] || fail "infra/docker-compose.prod.yml is missing"
   cp "$ROOT/infra/docker-compose.prod.yml" "$ROOT/infra/Caddyfile" "$WORK/"
+  local monitor_hash
+  monitor_hash="$(docker run --rm caddy:2.10-alpine caddy hash-password --plaintext "$SECRET" | sed 's/\$/$$/g')"
   cat > "$WORK/.env" <<ENV
 API_IMAGE=$IMAGE
 API_TAG=$tag
 API_SITE_ADDRESS=:80
+ACME_EMAIL=smoke@example.invalid
 CADDY_HTTP_BIND=127.0.0.1:$HTTP_PORT
 CADDY_HTTPS_BIND=127.0.0.1:$((HTTP_PORT + 363))
 POSTGRES_USER=agri
 POSTGRES_PASSWORD=$(openssl rand -hex 16)
 POSTGRES_DB=agri
+MONITOR_SITE_ADDRESS=:8443
+MONITOR_HTTPS_BIND=127.0.0.1:$((HTTP_PORT + 364))
+MONITOR_BASIC_AUTH_USER=smoke
+MONITOR_BASIC_AUTH_HASH=$monitor_hash
 ENV
   cat > "$WORK/api.env" <<ENV
 AI_MOCK=1

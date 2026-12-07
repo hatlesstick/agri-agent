@@ -91,7 +91,7 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$DEPLOY_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
       - name: Upload stack files
-        run: scp -i ~/.ssh/deploy_key -o BatchMode=yes infra/docker-compose.prod.yml infra/Caddyfile infra/deploy.sh "$DEPLOY_USER@$DEPLOY_HOST:/opt/agri-agent/"
+        run: scp -i ~/.ssh/deploy_key -o BatchMode=yes infra/docker-compose.prod.yml infra/Caddyfile infra/deploy.sh infra/backup/backup.sh infra/backup/restore-check.sh "$DEPLOY_USER@$DEPLOY_HOST:/opt/agri-agent/"
       - name: Deploy ${{ env.TAG }}
         run: ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" "/opt/agri-agent/deploy.sh '$TAG'"
       - name: Public readiness check
