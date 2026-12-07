@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FieldEdit } from "@agri/shared/contracts";
 import { useT } from "@/ui/hooks/useT";
 import { Button } from "@/ui/atoms/Button";
+import { Spinner } from "@/ui/atoms/Spinner";
 import type { FieldEditDialogProps } from "./FieldEditDialog.types";
 
 const INPUT = "min-h-11 w-full rounded-xl border border-rule bg-surface px-3 text-sm text-ink";
@@ -28,8 +29,9 @@ function FieldEditForm({ field, saving, error, onSave, onClose }: Omit<FieldEdit
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <form onSubmit={submit} aria-busy={saving} className="flex flex-col gap-4">
       <h2 className="font-display text-lg font-bold">{t("fields.editTitle")}</h2>
+      <fieldset disabled={saving} className="contents">
       <label className="flex flex-col gap-1 text-sm">
         {t("fields.field.name")}
         <input required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} className={INPUT} />
@@ -46,11 +48,15 @@ function FieldEditForm({ field, saving, error, onSave, onClose }: Omit<FieldEdit
         {t("fields.field.notes")}
         <textarea maxLength={1000} rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} className="w-full rounded-xl border border-rule bg-surface px-3 py-2 text-sm text-ink" />
       </label>
+      </fieldset>
       {error === "name_taken" && <p role="alert" className="text-sm text-stop">{t("fields.error.nameTaken")}</p>}
       {error === "failed" && <p role="alert" className="text-sm text-stop">{t("fields.error.save")}</p>}
       <div className="flex justify-end gap-2">
-        <Button variant="quiet" onClick={onClose} className="min-h-11 px-3 text-sm">{t("chat.cancel")}</Button>
-        <Button type="submit" variant="primary" disabled={saving} className="min-h-11 px-4 text-sm">{t("fields.save")}</Button>
+        <Button variant="quiet" onClick={onClose} disabled={saving} className="min-h-11 px-3 text-sm">{t("chat.cancel")}</Button>
+        <Button type="submit" variant="primary" disabled={saving} className="min-h-11 gap-2 px-4 text-sm disabled:opacity-100">
+          {saving && <Spinner />}
+          {saving ? t("fields.saving") : t("fields.save")}
+        </Button>
       </div>
     </form>
   );
