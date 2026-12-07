@@ -61,6 +61,8 @@ export class McpOAuthController {
   @Get("mcp/login")
   login(@Query("returnTo") returnTo: unknown, @Res() res: Response): void {
     if (!isAllowedReturnTo(returnTo)) throw new BadRequestException("returnTo must point to /authorize");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
     res.type("html").send(renderLoginChooser(returnTo));
   }
 

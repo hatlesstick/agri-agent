@@ -38,6 +38,8 @@ export class McpConsentController {
       return;
     }
     const redirectUri = new URL(this.redirectOf(pairs));
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
     res.type("html").send(
       renderConsentPage({
         clientName: client.client_name ?? client.client_id,
@@ -89,7 +91,6 @@ export class McpConsentController {
 
   private requireSameOrigin(req: Request): void {
     const origin = req.headers.origin;
-    if (!origin) return;
-    if (!this.env.PUBLIC_APP_ORIGIN || origin !== new URL(this.env.PUBLIC_APP_ORIGIN).origin) throw new ForbiddenException("cross-origin consent refused");
+    if (!origin || !this.env.PUBLIC_APP_ORIGIN || origin !== new URL(this.env.PUBLIC_APP_ORIGIN).origin) throw new ForbiddenException("cross-origin consent refused");
   }
 }
