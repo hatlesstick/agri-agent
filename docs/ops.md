@@ -74,7 +74,7 @@ Backups are nightly `pg_dump -Fc` files, encrypted with AES-256 (`openssl enc -a
    ./backup.sh
    ```
    Expect: `dump readable by pg_restore`, `upload verified`, `done`.
-5. Install the nightly job (as `deploy`, `crontab -e`):
+5. Install the nightly job (done 2026-12-07 for the `deploy` user):
    ```
    30 3 * * * /opt/agri-agent/backup.sh >> /opt/agri-agent/state/backup.log 2>&1
    ```
@@ -102,7 +102,7 @@ It downloads the newest object, decrypts it, restores it into a scratch `pgvecto
 
 | Date | Backup object | Result | Counts (users / sessions / doc_chunks) |
 |---|---|---|---|
-| — | — | not run yet | — |
+| 2026-12-07 | agri-20261207T102212Z.dump.enc | passed (decrypt and restore into a scratch database) | 216 / 211 / 23 |
 
 Restoring into production (only after a decision, and with the API stopped): follow the `pg_restore` steps in [deploy.md](deploy.md#rollback). Note from [deploy.md](deploy.md#sessions): browsers with sessions created after the backup lose them.
 

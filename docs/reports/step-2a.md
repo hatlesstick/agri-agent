@@ -1,6 +1,6 @@
 # Step 2a report — separate API, production hardening
 
-Status: **code for Stage 2.8 is in the PR; the production steps are not run yet.** Items marked *pending* need the developer (Cloudflare account, server access, passphrase copy) and are listed at the end.
+Status: **Stage 2.8 is in PR 108; the backup is live on the production VPS.** CI on the PR is green (6 of 6 checks, run 47799692924). Items still open need the developer and are listed at the end.
 
 ## What works (in `main` before 2.8)
 - API on the Hetzner-class VPS (OVH, Ubuntu 24.04) behind Caddy with HTTPS; web on Vercel through rewrites with first-party cookies.
@@ -34,7 +34,7 @@ Status: **code for Stage 2.8 is in the PR; the production steps are not run yet.
 - Stack files are still copied by `scp` outside the deploy lock (tech debt, not fixed in 2.8: the fix needs a change to how `deploy.sh` is delivered).
 
 ## Deferred or open
-- **Pending, developer:** create the R2 bucket and token; create `backup.env` and the passphrase on the server; copy the passphrase off the VPS; run the first backup and then the restore drill; record the drill in `docs/ops.md` §4.
+- **Pending, developer:** copy the backup passphrase (`state/backup-passphrase`) to a password manager; if concerned, rotate the R2 token that was displayed in the browser during setup.
 - **Pending, developer:** choose the external uptime monitor and set it on `https://api.<domain>/health/live` (ops.md §5).
 - **Pending, developer:** set the AI Gateway spend alert threshold in the dashboard.
 - **Pending, developer:** set `ACME_EMAIL` in the server `.env` before the deploy that ships this PR, otherwise the deploy will stop at the Compose parse step.

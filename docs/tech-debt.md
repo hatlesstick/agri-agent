@@ -27,7 +27,7 @@ Known gaps that are deliberately deferred. Each item says where it is planned to
 | `db` has a memory limit but no `cap_drop` (the official Postgres entrypoint needs root to fix volume ownership) | A compromised database container keeps more privileges than needed | accepted; revisit with a non-root Postgres image |
 | `pgvector/pgvector:pg17` tag is not pinned to a digest | A silent image change on the next pull | 2.4 (DB image moves to pgvector + PostGIS anyway) |
 | Stack files are uploaded by `scp` outside the deploy lock | A manual deploy racing a workflow upload can mix file versions | 2.8 |
-| Backups: nightly job written, restore drill not run yet (no R2 bucket until the developer creates one); the passphrase must be stored off the VPS | Until the first drill, a backup is unproven | 2.8 (`docs/ops.md` §4) |
+| Backups: nightly to R2 (`agri`) and a first restore drill passed on 2026-12-07; the passphrase must also be stored off the VPS | Losing the passphrase makes the backups unreadable | 2.8 (`docs/ops.md` §4); passphrase copy is a developer task |
 | No external uptime monitor; AI Gateway spend alert threshold not set | Outages noticed by users first; spend overrun noticed late | 2.8 (`docs/ops.md` §5, needs a choice of service and dashboard access) |
 | API runs on the OVH host name, no own domain | Moving to a domain changes cookie host and OAuth callbacks | When a domain is bought |
 | `check-production.sh --stream` checks incremental delivery only, not Vercel vs direct time to first byte; the smoke test cannot prove `flush_interval` (Caddy flushes SSE on its own) | A future buffering proxy could slip through | any |
