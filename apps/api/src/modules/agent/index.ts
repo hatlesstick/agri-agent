@@ -9,4 +9,8 @@ export { AGENT_TIMEOUT_MS, CHAT_MODEL, chatModel, FALLBACK_CHAT_MODEL, MAX_AGENT
 export { runSprayCheck, type SprayCheckInput } from "@/modules/agent/workflows/spray-check/run";
 export { sprayCheckRequestSchema, sprayCheckSchema, type SprayCheck, type SprayCheckOutcome } from "@/modules/agent/workflows/spray-check/schemas";
 export { agentToolsContext, createAgentTools, type AgentTools } from "@/modules/agent/tools";
+export { getWeather } from "@/modules/agent/tools/get-weather/tool";
+export { sprayWindow } from "@/modules/agent/tools/spray-window/tool";
+export { sprayOutlook } from "@/modules/agent/tools/spray-outlook/tool";
+export { runSearchDocs } from "@/modules/agent/tools/search-docs/tool";
 export { agentFailure, chatErrorMessage, classifyAgentError, type AgentErrorKind } from "@/modules/agent/errors/agent-errors";

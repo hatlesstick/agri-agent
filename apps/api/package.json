@@ -38,6 +38,7 @@
     "@langchain/core": "^1.5.1",
     "@langchain/textsplitters": "^1.0.2",
     "@langfuse/otel": "^6.1.1",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@nestjs/common": "^12.5.0",
     "@nestjs/core": "^12.5.0",
     "@nestjs/platform-express": "^12.5.0",
