@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import type { OAuthClientInformationFull } from "@modelcontextprotocol/sdk/shared/auth.js";
 import { DATABASE, type DatabaseHandle } from "@/database";
-import { mcpOAuthClients, mcpOAuthCodes, mcpOAuthTokens } from "@/database/schema";
+import { mcpOAuthClients, mcpOAuthCodes, mcpOAuthGrants, mcpOAuthTokens } from "@/database/schema";
 import type { CodeRow, McpOAuthPort, NewCode, NewToken, TokenKind, TokenRow } from "@/modules/mcp/oauth/mcp-oauth.types";
 
 @Injectable()
@@ -68,5 +68,19 @@ export class McpOAuthRepository implements McpOAuthPort {
       .update(mcpOAuthTokens)
       .set({ revoked: true })
       .where(and(eq(mcpOAuthTokens.userId, userId), eq(mcpOAuthTokens.clientId, clientId)));
+  }
+
+  async hasGrant(userId: string, clientId: string): Promise<boolean> {
+    const [row] = await this.database
+      .get()
+      .select({ userId: mcpOAuthGrants.userId })
+      .from(mcpOAuthGrants)
+      .where(and(eq(mcpOAuthGrants.userId, userId), eq(mcpOAuthGrants.clientId, clientId)))
+      .limit(1);
+    return row !== undefined;
+  }
+
+  async saveGrant(userId: string, clientId: string): Promise<void> {
+    await this.database.get().insert(mcpOAuthGrants).values({ userId, clientId }).onConflictDoNothing();
   }
 }

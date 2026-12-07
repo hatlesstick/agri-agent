@@ -27,6 +27,10 @@ async function setup(options: { signedIn?: "github" | "anonymous" } = {}) {
   return { store, provider, userId, sessionCookie, client };
 }
 
+function redirectTarget(res: unknown): string {
+  return (res as { redirect: ReturnType<typeof vi.fn> }).redirect.mock.calls[0][1] as string;
+}
+
 function response(cookie: string | undefined) {
   return { req: { headers: { cookie: cookie ? `${SESSION_COOKIE}=${cookie}` : undefined }, originalUrl: "/authorize?client_id=x" }, redirect: vi.fn() } as never;
 }
@@ -48,8 +52,17 @@ describe("McpOAuthProvider authorize", () => {
     expect(store.codes.size).toBe(0);
   });
 
-  it("issues a code for a signed-in user and redirects with code and state", async () => {
+  it("asks a signed-in user without a grant to consent, and issues no code", async () => {
     const { provider, client, store, sessionCookie } = await setup({ signedIn: "github" });
+    const res = response(sessionCookie);
+    await provider.authorize(client, { codeChallenge: "c", redirectUri: REDIRECT }, res as never);
+    expect(redirectTarget(res)).toBe("/mcp/consent?client_id=x");
+    expect(store.codes.size).toBe(0);
+  });
+
+  it("issues a code for a signed-in user who already granted the client", async () => {
+    const { provider, client, store, sessionCookie, userId } = await setup({ signedIn: "github" });
+    await store.saveGrant(userId, client.client_id);
     const res = response(sessionCookie);
     await provider.authorize(client, { codeChallenge: "c", redirectUri: REDIRECT, state: "s1" }, res as never);
     const location = (res as unknown as { redirect: ReturnType<typeof vi.fn> }).redirect.mock.calls[0][1] as string;
@@ -59,13 +72,10 @@ describe("McpOAuthProvider authorize", () => {
   });
 });
 
-function redirectTarget(res: unknown): string {
-  return (res as { redirect: ReturnType<typeof vi.fn> }).redirect.mock.calls[0][1] as string;
-}
-
 describe("McpOAuthProvider tokens", () => {
   it("exchanges a code once and verifies the access token for the user", async () => {
-    const { provider, client, sessionCookie, userId } = await setup({ signedIn: "github" });
+    const { provider, client, sessionCookie, userId, store } = await setup({ signedIn: "github" });
+    await store.saveGrant(userId, client.client_id);
     const res = response(sessionCookie);
     await provider.authorize(client, { codeChallenge: "c", redirectUri: REDIRECT }, res as never);
     const code = new URL(redirectTarget(res)).searchParams.get("code") as string;
@@ -77,7 +87,8 @@ describe("McpOAuthProvider tokens", () => {
   });
 
   it("rotates refresh tokens and revokes the family when an old one is reused", async () => {
-    const { provider, client, sessionCookie } = await setup({ signedIn: "github" });
+    const { provider, client, sessionCookie, userId, store } = await setup({ signedIn: "github" });
+    await store.saveGrant(userId, client.client_id);
     const res = response(sessionCookie);
     await provider.authorize(client, { codeChallenge: "c", redirectUri: REDIRECT }, res as never);
     const code = new URL(redirectTarget(res)).searchParams.get("code") as string;

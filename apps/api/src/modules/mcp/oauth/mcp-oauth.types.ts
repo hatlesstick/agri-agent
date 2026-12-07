@@ -36,4 +36,6 @@ export type McpOAuthPort = {
   findToken(tokenHash: string, kind: TokenKind, now: Date): Promise<TokenRow | undefined>;
   revokeToken(tokenHash: string): Promise<void>;
   revokeFamily(userId: string, clientId: string): Promise<void>;
+  hasGrant(userId: string, clientId: string): Promise<boolean>;
+  saveGrant(userId: string, clientId: string): Promise<void>;
 };

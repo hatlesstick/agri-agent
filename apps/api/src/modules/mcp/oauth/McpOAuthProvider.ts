@@ -42,6 +42,10 @@ export class McpOAuthProvider implements OAuthServerProvider {
       res.redirect(302, `/mcp/login?returnTo=${encodeURIComponent(res.req.originalUrl)}`);
       return;
     }
+    if (!(await this.store.hasGrant(userId, client.client_id))) {
+      res.redirect(302, `/mcp/consent?${res.req.originalUrl.split("?")[1] ?? ""}`);
+      return;
+    }
     const code = newOpaqueToken("agri_code");
     const now = this.clock();
     await this.store.saveCode({
@@ -103,7 +107,7 @@ export class McpOAuthProvider implements OAuthServerProvider {
     await this.store.revokeToken(hashOpaqueToken(request.token));
   }
 
-  private async signedInUserId(cookieHeader: string | undefined): Promise<string | undefined> {
+  async signedInUserId(cookieHeader: string | undefined): Promise<string | undefined> {
     const token = readSessionCookie(cookieHeader);
     if (!token) return undefined;
     const now = this.clock();
