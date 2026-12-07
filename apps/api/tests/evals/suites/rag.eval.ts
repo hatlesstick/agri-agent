@@ -3,7 +3,7 @@ import { embedMany } from "ai";
 import { printEvalReport, recordEval } from "@tests/evals/support/report";
 import { MOCK } from "@tests/evals/support/harness";
 import { RETRIEVAL_CASES } from "@tests/evals/support/retrieval-cases";
-import { DocsRepository } from "@/modules/rag/adapters/DocsRepository";
+import { corpusChunks } from "@tests/evals/support/corpus-chunks";
 import { LangChainRagEngine } from "@/modules/rag/adapters/LangChainRagEngine";
 import { MemoryDocChunkStore } from "@/modules/rag/adapters/MemoryDocChunkStore";
 import { REAL_MIN_SCORE, searchDocs } from "@/modules/rag/domain/search";
@@ -18,17 +18,6 @@ import type { StoredChunk } from "@/modules/rag/doc-chunk-store.types";
 const SUITE = "rag evals (retrieval)";
 
 export const OFF_CORPUS_QUESTIONS = ["What is the price of glyphosate in France?", "Who won the football match yesterday?", "How do I bake bread?"];
-
-async function corpusChunks() {
-  const documents = new DocsRepository().readCorpusDocuments();
-  const chunks = [];
-  for (const document of documents) {
-    const result = await chunkDocument(document.fileName, document.markdown);
-    if ("error" in result) throw new Error(`${document.fileName}: ${result.error}`);
-    chunks.push(...result.chunks);
-  }
-  return chunks;
-}
 
 describe(SUITE, () => {
   afterAll(() => printEvalReport(SUITE));
