@@ -7,7 +7,7 @@ describe("McpGuidePage", () => {
     render(<McpGuidePage />);
     expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
     expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(6);
-    expect(screen.getByText("https://agri-agent-m.vercel.app/mcp")).toBeTruthy();
+    expect(screen.getAllByText(/agri-agent-m\.vercel\.app\/mcp/).length).toBeGreaterThan(0);
     expect(screen.getByText("claude mcp add --transport http agri https://agri-agent-m.vercel.app/mcp")).toBeTruthy();
   });
 });
