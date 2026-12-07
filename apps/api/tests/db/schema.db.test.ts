@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { auditLog, conversations, fields, identities, messages, pendingActions, usageDaily, users } from "@/database/schema";
 import { testDatabase, type TestDatabase } from "@tests/support/test-database";
 
-const TABLES = ["audit_log", "conversations", "fields", "identities", "link_codes", "messages", "pending_actions", "sessions", "usage_daily", "users"];
+const TABLES = ["audit_log", "conversations", "fields", "identities", "link_codes", "mcp_oauth_clients", "mcp_oauth_codes", "mcp_oauth_grants", "mcp_oauth_tokens", "messages", "pending_actions", "sessions", "usage_daily", "users"];
 
 describe("database schema", () => {
   let test: TestDatabase;

@@ -64,6 +64,20 @@
       "when": 1796399503154,
       "tag": "0008_link_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796642636926,
+      "tag": "0009_mcp_oauth",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796642762752,
+      "tag": "0010_mcp_oauth_grants",
+      "breakpoints": true
     }
   ]
 }

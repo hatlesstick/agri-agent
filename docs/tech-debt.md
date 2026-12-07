@@ -44,7 +44,7 @@ Known gaps that are deliberately deferred. Each item says where it is planned to
 | `/forget` must scrub audit payloads and decide `usage_daily` retention | Personal data kept after deletion | 2.5 |
 | JSON RAG index and home-made chunker | Two RAG paths to maintain | 2.4 |
 | `area_ha` rounded to 2 decimals | Precision loss for small plots | E2 (PostGIS area) |
-| MCP keys have no UI and no revoke command (issue via `pnpm --filter @agri/api mcp:key`, revoke by deleting the `identities(mcp)` row) | Support work for key issue and revoke | 2.9b follow-up |
+| MCP grants and clients have no revoke UI (revoke by deleting rows in `mcp_oauth_grants` and `mcp_oauth_tokens`); CLI keys need the same care | Users cannot withdraw a client from the site | 2.9c follow-up |
 | MCP stdio entry, resources and prompts not built | Desktop clients (Claude Desktop, Cursor) cannot connect yet | 2.9b (rest) |
 
 ## Web, CI and tooling
