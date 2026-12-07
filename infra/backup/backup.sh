@@ -77,13 +77,15 @@ verify_upload() {
 }
 
 stored_bytes() {
-  aws_cli s3api list-objects-v2 --bucket "$BACKUP_R2_BUCKET" --prefix "$BACKUP_R2_PREFIX/agri-" --query 'sum(Contents[].Size)' --output text 2>/dev/null
+  local listing
+  listing="$(aws_cli s3api list-objects-v2 --bucket "$BACKUP_R2_BUCKET" --prefix "$BACKUP_R2_PREFIX/agri-" --query 'Contents[].Size' --output text)" \
+    || die "cannot list the bucket to check its size"
+  printf '%s\n' "$listing" | awk '{ for (i = 1; i <= NF; i++) if ($i ~ /^[0-9]+$/) s += $i } END { print s + 0 }'
 }
 
 enforce_size_cap() {
   local new_size="$1" stored
   stored="$(stored_bytes)"
-  [[ "$stored" =~ ^[0-9]+$ ]] || stored=0
   if [ $((stored + new_size)) -gt "$BACKUP_MAX_BUCKET_BYTES" ]; then
     die "bucket would hold $((stored + new_size)) bytes after this upload, above the cap of $BACKUP_MAX_BUCKET_BYTES (lower BACKUP_RETENTION_DAYS or raise the cap knowingly; R2 free storage is 10 GB)"
   fi
