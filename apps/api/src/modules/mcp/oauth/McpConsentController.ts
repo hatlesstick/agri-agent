@@ -5,6 +5,7 @@ import { API_ENV, type ApiEnv } from "@/config";
 import { McpOAuthProvider } from "@/modules/mcp/oauth/McpOAuthProvider";
 import { MCP_OAUTH_REPOSITORY, type McpOAuthPort } from "@/modules/identity";
 import { renderConsentPage } from "@/modules/mcp/oauth/McpConsentPage";
+import { localeFromCookie } from "@/modules/mcp/oauth/oauth-page-shell";
 
 const AUTHORIZE_KEYS = ["client_id", "redirect_uri", "response_type", "code_challenge", "code_challenge_method", "state", "scope", "resource"] as const;
 
@@ -38,6 +39,7 @@ export class McpConsentController {
     const redirectUri = new URL(this.redirectOf(pairs));
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
+    res.setHeader("Referrer-Policy", "same-origin");
     res.type("html").send(
       renderConsentPage({
         clientName: client.client_name ?? client.client_id,
@@ -45,6 +47,7 @@ export class McpConsentController {
         params: pairs,
         action: "/mcp/consent",
         cancelUrl: this.cancelUrl(pairs),
+        locale: localeFromCookie(req.headers.cookie),
       }),
     );
   }
