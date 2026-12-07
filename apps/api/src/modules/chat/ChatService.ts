@@ -10,6 +10,7 @@ import { EMPTY_ANSWER_FALLBACK, withEmptyAnswerFallback } from "@/modules/chat/s
 import { withToolOutputGuard } from "@/modules/chat/streams/tool-output-guard";
 import { UsageService, type TokenUsage } from "@/modules/usage";
 import { ConversationsService } from "@/modules/conversations";
+import { withAgentTrace } from "@/observability";
 
 const isBlocked = (text: string) => screenInput(text).verdict === "block";
 
@@ -62,6 +63,8 @@ export class ChatService {
         this.usage.record(userId, now, step).catch((error: unknown) => this.logger.warn({ userId, error: String(error) }, "usage: step not recorded"));
       },
     });
-    await pipeUIMessageStreamToResponse({ response, stream: withEmptyAnswerFallback(withToolOutputGuard(stream), EMPTY_ANSWER_FALLBACK) });
+    await withAgentTrace({ channel: "web", userId, sessionId: conversationId ?? undefined }, () =>
+      pipeUIMessageStreamToResponse({ response, stream: withEmptyAnswerFallback(withToolOutputGuard(stream), EMPTY_ANSWER_FALLBACK) }),
+    );
   }
 }

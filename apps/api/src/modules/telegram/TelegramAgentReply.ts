@@ -3,6 +3,7 @@ import { AGENT_PORTS, AGENT_TIMEOUT_MS, createAgriAgent, SCREEN_REFUSAL, screenI
 import { ProblemException } from "@/common/errors";
 import { ConversationsService } from "@/modules/conversations";
 import { UsageService, type TokenUsage } from "@/modules/usage";
+import { withAgentTrace } from "@/observability";
 
 const LIMIT_REACHED = "Ліміт запитів на сьогодні вичерпано. Спробуйте завтра.";
 const EMPTY_REPLY = "Не вдалося сформулювати відповідь. Спробуйте ще раз.";
@@ -27,15 +28,17 @@ export class TelegramAgentReply {
     const agent = createAgriAgent({ ports: this.ports, telemetryFunctionId: "telegram" });
     let replyText: string;
     try {
-      const result = await agent.generate({
-        messages: [{ role: "user", content: text }],
-        options: { now, userId },
-        timeout: AGENT_TIMEOUT_MS,
-        onStepEnd: ({ usage }) => {
-          spent.inputTokens += usage.inputTokens ?? 0;
-          spent.outputTokens += usage.outputTokens ?? 0;
-        },
-      });
+      const result = await withAgentTrace({ channel: "telegram", userId, sessionId: conversationId }, () =>
+        agent.generate({
+          messages: [{ role: "user", content: text }],
+          options: { now, userId },
+          timeout: AGENT_TIMEOUT_MS,
+          onStepEnd: ({ usage }) => {
+            spent.inputTokens += usage.inputTokens ?? 0;
+            spent.outputTokens += usage.outputTokens ?? 0;
+          },
+        }),
+      );
       replyText = result.text;
     } finally {
       await this.usage.record(userId, now, spent);

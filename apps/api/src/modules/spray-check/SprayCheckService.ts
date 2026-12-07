@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { AGENT_PORTS, runSprayCheck, screenInput, type AgentPorts } from "@/modules/agent";
 import { CLOCK, type Clock } from "@/common/clock";
+import { withAgentTrace } from "@/observability";
 import type { SprayCheckInput, SprayCheckOutcome } from "@/modules/spray-check/spray-check.types";
 
 @Injectable()
@@ -18,6 +19,6 @@ export class SprayCheckService {
       this.logger.warn({ reason: screen.reason }, "guardrail: spray-check input blocked");
       return { ok: false, error: "blocked_input" };
     }
-    return runSprayCheck({ question, abortSignal, ports: this.ports, now: this.clock() });
+    return withAgentTrace({ channel: "web" }, () => runSprayCheck({ question, abortSignal, ports: this.ports, now: this.clock() }));
   }
 }
