@@ -22,4 +22,12 @@ describe("FieldEditDialog", () => {
     render(<FieldEditDialog field={FIELD} saving={false} error="name_taken" onSave={() => {}} onClose={() => {}} />);
     expect(screen.getByRole("alert").textContent).toBe("Поле з такою назвою вже є.");
   });
+
+  it("keeps the form locked and says it is saving while the save is in flight", () => {
+    render(<FieldEditDialog field={FIELD} saving error={null} onSave={() => {}} onClose={() => {}} />);
+    const save = screen.getByRole("button", { name: "Зберігаємо…" }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    expect(screen.getByLabelText("Назва").matches(":disabled")).toBe(true);
+    expect((screen.getByRole("button", { name: "Скасувати" }) as HTMLButtonElement).disabled).toBe(true);
+  });
 });
