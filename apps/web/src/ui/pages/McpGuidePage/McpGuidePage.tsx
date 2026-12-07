@@ -4,10 +4,7 @@ import type React from "react";
 import { AppShell } from "@/ui/templates/AppShell";
 import { useT } from "@/ui/hooks/useT";
 
-const MCP_URL = "https://agri-agent-m.vercel.app/mcp";
-const CLAUDE_CODE_COMMAND = `claude mcp add --transport http agri ${MCP_URL}`;
-
-const STEPS = ["step1", "step2", "step3", "step4", "step5"] as const;
+const MCP_COMMAND = "claude mcp add --transport http agri https://agri-agent-m.vercel.app/mcp";
 
 const GuideBody: React.FC = () => {
   const t = useT();
@@ -16,24 +13,35 @@ const GuideBody: React.FC = () => {
       <header className="flex flex-col gap-2">
         <h1 className="font-display text-2xl font-bold">{t("mcp.guide.title")}</h1>
         <p className="text-ink-soft">{t("mcp.guide.intro")}</p>
-        <p className="rounded-2xl border border-rule bg-surface p-4 text-sm">{t("mcp.guide.status")}</p>
       </header>
-      {STEPS.map((step) => (
-        <article key={step} className="flex flex-col gap-2 rounded-[20px] border border-rule bg-surface p-4">
-          <h2 className="font-display text-lg font-bold">{t(`mcp.guide.${step}.title`)}</h2>
-          <p className="text-ink-soft">{t(`mcp.guide.${step}.body`)}</p>
-          {step === "step1" && (
-            <pre className="overflow-x-auto rounded-xl bg-brand-wash p-3 text-sm">
-              <code>{MCP_URL}</code>
-            </pre>
-          )}
-          {step === "step2" && (
-            <pre className="overflow-x-auto rounded-xl bg-brand-wash p-3 text-sm">
-              <code>{CLAUDE_CODE_COMMAND}</code>
-            </pre>
-          )}
-        </article>
-      ))}
+      <article className="flex flex-col gap-3 rounded-[20px] border border-rule bg-surface p-4">
+        <h2 className="font-display text-lg font-bold">{t("mcp.guide.easy.title")}</h2>
+        <p className="text-ink-soft">{t("mcp.guide.easy.body")}</p>
+        <pre className="overflow-x-auto whitespace-pre-wrap rounded-xl bg-brand-wash p-3 text-sm">
+          <code>{t("mcp.guide.easy.prompt")}</code>
+        </pre>
+      </article>
+      <article className="flex flex-col gap-3 rounded-[20px] border border-rule bg-surface p-4">
+        <h2 className="font-display text-lg font-bold">{t("mcp.guide.manual.title")}</h2>
+        <p>{t("mcp.guide.manual.step1")}</p>
+        <pre className="overflow-x-auto rounded-xl bg-brand-wash p-3 text-sm">
+          <code>{MCP_COMMAND}</code>
+        </pre>
+        <p className="text-ink-soft">{t("mcp.guide.manual.step2")}</p>
+        <p className="text-ink-soft">{t("mcp.guide.manual.step3")}</p>
+      </article>
+      <article className="flex flex-col gap-2 rounded-[20px] border border-rule bg-surface p-4">
+        <h2 className="font-display text-lg font-bold">{t("mcp.guide.desktop.title")}</h2>
+        <p className="text-ink-soft">{t("mcp.guide.desktop.body")}</p>
+      </article>
+      <article className="flex flex-col gap-2 rounded-[20px] border border-rule bg-surface p-4">
+        <h2 className="font-display text-lg font-bold">{t("mcp.guide.check.title")}</h2>
+        <p className="text-ink-soft">{t("mcp.guide.check.body")}</p>
+      </article>
+      <article className="flex flex-col gap-2 rounded-[20px] border border-rule bg-surface p-4">
+        <h2 className="font-display text-lg font-bold">{t("mcp.guide.safety.title")}</h2>
+        <p className="text-ink-soft">{t("mcp.guide.safety.body")}</p>
+      </article>
       <article className="flex flex-col gap-2 rounded-[20px] border border-rule bg-surface p-4">
         <h2 className="font-display text-lg font-bold">{t("mcp.guide.trouble.title")}</h2>
         <ul className="list-disc pl-5 text-ink-soft">
