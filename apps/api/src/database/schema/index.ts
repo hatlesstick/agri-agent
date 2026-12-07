@@ -6,3 +6,4 @@ export { usageDaily } from "@/database/schema/usage";
 export { sessions } from "@/database/schema/sessions";
 export { identities, users } from "@/database/schema/users";
 export { linkCodes } from "@/database/schema/link-codes";
+export { mcpOAuthClients, mcpOAuthCodes, mcpOAuthTokens } from "@/database/schema/mcp-oauth";
