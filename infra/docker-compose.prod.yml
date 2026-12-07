@@ -14,6 +14,10 @@ services:
       MONITOR_SITE_ADDRESS: ${MONITOR_SITE_ADDRESS:?set MONITOR_SITE_ADDRESS in .env}
       MONITOR_BASIC_AUTH_USER: ${MONITOR_BASIC_AUTH_USER:?set MONITOR_BASIC_AUTH_USER in .env}
       MONITOR_BASIC_AUTH_HASH: ${MONITOR_BASIC_AUTH_HASH:?set MONITOR_BASIC_AUTH_HASH in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    mem_limit: 256m
+    security_opt:
+      - no-new-privileges:true
     ports:
       - ${CADDY_HTTP_BIND:-80}:80
       - ${CADDY_HTTPS_BIND:-443}:443
@@ -59,6 +63,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    mem_limit: 1g
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     stop_grace_period: 35s
     logging: *logging
     restart: unless-stopped
@@ -71,6 +80,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
     volumes:
       - db-data:/var/lib/postgresql/data
+    mem_limit: 1536m
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s

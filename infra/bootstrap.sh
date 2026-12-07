@@ -65,13 +65,14 @@ if ! sshd -t; then
 fi
 rm -rf "$SSHD_BACKUP"
 
-log "firewall: 22, 80, 443"
+log "firewall: 22, 80, 443, 8443 (monitor)"
 ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null
 ufw allow 22/tcp >/dev/null
 ufw allow 80/tcp >/dev/null
 ufw allow 443/tcp >/dev/null
 ufw allow 443/udp >/dev/null
+ufw allow 8443/tcp >/dev/null
 
 log "unattended security upgrades"
 cat > /etc/apt/apt.conf.d/20auto-upgrades <<'APT'

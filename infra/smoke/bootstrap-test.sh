@@ -41,7 +41,8 @@ pass "docker engine and compose plugin installed"
 
 on_host 'grep -q "^-A ufw-user-input -p tcp --dport 22 -j ACCEPT" /etc/ufw/user.rules && grep -q "dport 80 " /etc/ufw/user.rules && grep -q "dport 443 " /etc/ufw/user.rules' || fail "ufw rules for 22/80/443 missing"
 on_host 'grep -q "DEFAULT_INPUT_POLICY=\"DROP\"" /etc/default/ufw' || fail "ufw default input policy is not DROP"
-pass "ufw allows only 22, 80, 443"
+on_host 'grep -q "dport 8443 " /etc/ufw/user.rules' || fail "ufw rule for 8443 (monitor) missing"
+pass "ufw allows 22, 80, 443 and the monitor port 8443"
 
 on_host 'grep -q "Unattended-Upgrade \"1\"" /etc/apt/apt.conf.d/20auto-upgrades' || fail "unattended-upgrades not enabled"
 pass "unattended security upgrades enabled"

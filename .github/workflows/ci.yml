@@ -135,7 +135,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Shell scripts are clean
-        run: shellcheck -x infra/deploy.sh infra/bootstrap.sh infra/smoke/*.sh
+        run: shellcheck -x infra/deploy.sh infra/bootstrap.sh infra/backup/*.sh infra/smoke/*.sh
       - name: Caddy, API and Postgres from the production Compose file
         run: infra/smoke/run.sh
       - name: Deploy, failed migration, failed readiness and rollback
