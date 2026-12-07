@@ -4,7 +4,7 @@ import type { OAuthClientInformationFull } from "@modelcontextprotocol/sdk/share
 import { API_ENV, type ApiEnv } from "@/config";
 import { McpOAuthProvider } from "@/modules/mcp/oauth/McpOAuthProvider";
 import { MCP_OAUTH_REPOSITORY, type McpOAuthPort } from "@/modules/identity";
-import { renderConsentPage } from "@/modules/mcp/oauth/McpConsentPage";
+import { isLoopbackHost, renderConsentPage } from "@/modules/mcp/oauth/McpConsentPage";
 import { localeFromCookie } from "@/modules/mcp/oauth/oauth-page-shell";
 
 const AUTHORIZE_KEYS = ["client_id", "redirect_uri", "response_type", "code_challenge", "code_challenge_method", "state", "scope", "resource"] as const;
@@ -30,21 +30,21 @@ export class McpConsentController {
   async show(@Query() query: Record<string, unknown>, @Req() req: Request, @Res() res: Response): Promise<void> {
     const pairs = pick(query);
     const client = await this.validClient(pairs);
+    const redirectUri = new URL(this.redirectOf(pairs));
     const userId = await this.provider.signedInUserId(req.headers.cookie);
     const authorizeQuery = new URLSearchParams(pairs).toString();
     if (!userId) {
       res.redirect(302, `/mcp/login?returnTo=${encodeURIComponent(`/authorize?${authorizeQuery}`)}`);
       return;
     }
-    const redirectUri = new URL(this.redirectOf(pairs));
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
     res.setHeader("Referrer-Policy", "same-origin");
     res.type("html").send(
       renderConsentPage({
         clientName: client.client_name ?? client.client_id,
-        redirectHost: redirectUri.host,
         params: pairs,
+        redirectHost: isLoopbackHost(redirectUri.host) ? undefined : redirectUri.host,
         action: "/mcp/consent",
         cancelUrl: this.cancelUrl(pairs),
         locale: localeFromCookie(req.headers.cookie),
