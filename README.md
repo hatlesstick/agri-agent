@@ -75,4 +75,7 @@ docs/             scope, architecture, deploy, evals, tech debt
 | [Engineering notes](docs/engineering.md) | Decision rules, guardrails, quality gates, configuration, HTTP API |
 | [Deploy runbook](docs/deploy.md) | Server setup, deploys, rollback, production checks |
 | [Evals](docs/evals.md) · [Model comparison](docs/model-comparison.md) | How the agent is measured and the results per model |
+| [MCP server](docs/mcp.md) | Connecting AI clients to the agent: tools, sign-in, consent |
+| [Operations](docs/ops.md) | Server access, firewall, backups and restore drill, monitoring |
+| [Step 2 report](docs/reports/step-2.md) | What Step 2 delivered, verification, decisions and open items |
 | [Tech debt](docs/tech-debt.md) | Known gaps and when they are paid off |
