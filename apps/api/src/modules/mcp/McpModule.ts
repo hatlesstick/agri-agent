@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { AgentModule } from "@/modules/agent";
+import { RagModule } from "@/modules/rag";
 import { IdentityModule } from "@/modules/identity";
 import { McpController } from "@/modules/mcp/McpController";
 import { McpService } from "@/modules/mcp/McpService";
@@ -9,7 +10,7 @@ import { McpTokenVerifier } from "@/modules/mcp/oauth/McpTokenVerifier";
 import { McpConsentController } from "@/modules/mcp/oauth/McpConsentController";
 
 @Module({
-  imports: [AgentModule, IdentityModule],
+  imports: [AgentModule, IdentityModule, RagModule],
   controllers: [McpController, McpOAuthController, McpConsentController],
   providers: [McpService, McpOAuthProvider, McpTokenVerifier],
 })

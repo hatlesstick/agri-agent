@@ -9,3 +9,5 @@ export type SearchHit = { id: string; source: string; title: string; heading: st
 export type RagCandidate = SearchHit;
 
 export type RagEngine = { search(query: string, options: { topK: number }): Promise<RagCandidate[] | null> };
+
+export type DocsCorpusPort = { readCorpusDocuments(): Array<{ fileName: string; markdown: string }> };
