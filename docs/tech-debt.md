@@ -44,8 +44,7 @@ Known gaps that are deliberately deferred. Each item says where it is planned to
 | `/forget` must scrub audit payloads and decide `usage_daily` retention | Personal data kept after deletion | 2.5 |
 | JSON RAG index and home-made chunker | Two RAG paths to maintain | 2.4 |
 | `area_ha` rounded to 2 decimals | Precision loss for small plots | E2 (PostGIS area) |
-| MCP grants and clients have no revoke UI (revoke by deleting rows in `mcp_oauth_grants` and `mcp_oauth_tokens`); CLI keys need the same care | Users cannot withdraw a client from the site; not needed while only the owner connects (decided 2026-12-07) | before any second user; 2.9d |
-| MCP stdio entry, resources and prompts not built | Desktop clients (Claude Desktop, Cursor) cannot connect yet | 2.9d (decided 2026-12-07; Step 4 needs tools only) |
+| CLI keys can only be revoked all together (no per-key revoke, since keys are stored hashed and cannot be listed); no revoke of a single key from the UI | A key that leaks cannot be withdrawn alone; all scripts must be re-keyed at once | before any second user |
 
 ## Web, CI and tooling
 | Item | Risk if left | Planned |
