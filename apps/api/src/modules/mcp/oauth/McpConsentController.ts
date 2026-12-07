@@ -2,10 +2,8 @@ import { BadRequestException, ForbiddenException, Get, Inject, Post, Query, Req,
 import type { Request, Response } from "express";
 import type { OAuthClientInformationFull } from "@modelcontextprotocol/sdk/shared/auth.js";
 import { API_ENV, type ApiEnv } from "@/config";
-import { readSessionCookie } from "@/modules/identity/session/session-cookie";
 import { McpOAuthProvider } from "@/modules/mcp/oauth/McpOAuthProvider";
-import { MCP_OAUTH_REPOSITORY } from "@/modules/mcp/oauth/mcp-oauth.tokens";
-import type { McpOAuthPort } from "@/modules/mcp/oauth/mcp-oauth.types";
+import { MCP_OAUTH_REPOSITORY, type McpOAuthPort } from "@/modules/identity";
 import { renderConsentPage } from "@/modules/mcp/oauth/McpConsentPage";
 
 const AUTHORIZE_KEYS = ["client_id", "redirect_uri", "response_type", "code_challenge", "code_challenge_method", "state", "scope", "resource"] as const;

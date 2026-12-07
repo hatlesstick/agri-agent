@@ -6,13 +6,9 @@ import type { AuthorizationParams, OAuthServerProvider } from "@modelcontextprot
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import { InvalidGrantError, InvalidTokenError } from "@modelcontextprotocol/sdk/server/auth/errors.js";
 import { CLOCK, type Clock } from "@/common/clock";
-import { IDENTITIES_REPOSITORY, SESSIONS_REPOSITORY } from "@/modules/identity/identity.tokens";
-import type { IdentitiesPort, SessionsPort } from "@/modules/identity/identity.types";
-import { readSessionCookie } from "@/modules/identity/session/session-cookie";
-import { hashSessionToken } from "@/modules/identity/session/session-token";
+import { IDENTITIES_REPOSITORY, MCP_OAUTH_REPOSITORY, SESSIONS_REPOSITORY, hashSessionToken, readSessionCookie } from "@/modules/identity";
+import type { IdentitiesPort, McpOAuthPort, SessionsPort } from "@/modules/identity";
 import { ACCESS_TTL_SECONDS, CODE_TTL_SECONDS, REFRESH_TTL_SECONDS, hashOpaqueToken, newOpaqueToken } from "@/modules/mcp/oauth/mcp-oauth-tokens";
-import { MCP_OAUTH_REPOSITORY } from "@/modules/mcp/oauth/mcp-oauth.tokens";
-import type { McpOAuthPort } from "@/modules/mcp/oauth/mcp-oauth.types";
 
 const SIGN_IN_PROVIDERS = ["github", "google"] as const;
 

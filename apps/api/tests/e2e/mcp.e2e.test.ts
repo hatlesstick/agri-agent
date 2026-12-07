@@ -4,7 +4,7 @@ import request from "supertest";
 import { afterEach, describe, expect, it } from "vitest";
 import { testApp } from "@tests/support/create-test-app";
 import { fakeMcpOAuthRepository } from "@tests/support/fake-mcp-oauth";
-import { MCP_OAUTH_REPOSITORY } from "@/modules/mcp/oauth/mcp-oauth.tokens";
+import { MCP_OAUTH_REPOSITORY } from "@/modules/identity/mcp-oauth/mcp-oauth.tokens";
 import { McpKeysService } from "@/modules/identity";
 
 const INITIALIZE = {

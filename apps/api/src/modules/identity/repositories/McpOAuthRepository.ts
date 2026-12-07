@@ -3,7 +3,7 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import type { OAuthClientInformationFull } from "@modelcontextprotocol/sdk/shared/auth.js";
 import { DATABASE, type DatabaseHandle } from "@/database";
 import { mcpOAuthClients, mcpOAuthCodes, mcpOAuthGrants, mcpOAuthTokens } from "@/database/schema";
-import type { CodeRow, McpOAuthPort, NewCode, NewToken, TokenKind, TokenRow } from "@/modules/mcp/oauth/mcp-oauth.types";
+import type { CodeRow, McpOAuthPort, NewCode, NewToken, TokenKind, TokenRow } from "@/modules/identity/mcp-oauth/mcp-oauth.types";
 
 function toCodeRow(row: typeof mcpOAuthCodes.$inferSelect): CodeRow {
   return {

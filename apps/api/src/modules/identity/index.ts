@@ -13,3 +13,7 @@ export { SessionService } from "@/modules/identity/session/SessionService";
 export { SessionController } from "@/modules/identity/SessionController";
 export { SESSION_COOKIE, SESSION_TOUCH_INTERVAL_MS, SESSION_TTL_MS } from "@/modules/identity/session/session.constants";
 export { hashSessionToken, newSessionToken } from "@/modules/identity/session/session-token";
+export { MCP_OAUTH_REPOSITORY } from "@/modules/identity/mcp-oauth/mcp-oauth.tokens";
+export type { McpOAuthPort, NewCode, CodeRow, NewToken, TokenRow, TokenKind } from "@/modules/identity/mcp-oauth/mcp-oauth.types";
+export { McpOAuthRepository } from "@/modules/identity/repositories/McpOAuthRepository";
+export { readSessionCookie } from "@/modules/identity/session/session-cookie";

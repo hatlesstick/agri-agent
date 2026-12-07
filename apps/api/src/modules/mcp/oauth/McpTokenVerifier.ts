@@ -3,7 +3,7 @@ import { InvalidTokenError } from "@modelcontextprotocol/sdk/server/auth/errors.
 import type { OAuthTokenVerifier } from "@modelcontextprotocol/sdk/server/auth/provider.js";
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import { McpKeysService } from "@/modules/identity";
-import { MCP_KEY_PREFIX } from "@/modules/identity/mcp/mcp-keys";
+import { MCP_KEY_PREFIX } from "@/modules/identity";
 import { McpOAuthProvider } from "@/modules/mcp/oauth/McpOAuthProvider";
 
 const CLI_KEY_CHECK_SECONDS = 60;

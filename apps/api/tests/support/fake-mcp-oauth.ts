@@ -1,5 +1,5 @@
 import type { OAuthClientInformationFull } from "@modelcontextprotocol/sdk/shared/auth.js";
-import type { CodeRow, McpOAuthPort, NewCode, NewToken, TokenKind, TokenRow } from "@/modules/mcp/oauth/mcp-oauth.types";
+import type { CodeRow, McpOAuthPort, NewCode, NewToken, TokenKind, TokenRow } from "@/modules/identity/mcp-oauth/mcp-oauth.types";
 
 export function fakeMcpOAuthRepository(): McpOAuthPort & { codes: Map<string, CodeRow>; tokens: Map<string, TokenRow>; grants: Set<string> } {
   const clients = new Map<string, OAuthClientInformationFull>();
