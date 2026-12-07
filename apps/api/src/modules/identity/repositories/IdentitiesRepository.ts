@@ -48,6 +48,15 @@ export class IdentitiesRepository {
     return inserted.length > 0;
   }
 
+  async detach(userId: string, provider: IdentityProvider, externalId: string): Promise<boolean> {
+    const deleted = await this.database
+      .get()
+      .delete(identities)
+      .where(and(eq(identities.userId, userId), eq(identities.provider, provider), eq(identities.externalId, externalId)))
+      .returning({ id: identities.id });
+    return deleted.length > 0;
+  }
+
   async findUserId(provider: IdentityProvider, externalId: string): Promise<string | null> {
     const [row] = await this.database
       .get()

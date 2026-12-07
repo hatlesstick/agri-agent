@@ -16,6 +16,7 @@ export type IdentitiesPort = {
   listProviders(userId: string): Promise<string[]>;
   findUserId(provider: IdentityProvider, externalId: string): Promise<string | null>;
   attach(userId: string, provider: IdentityProvider, externalId: string): Promise<boolean>;
+  detach(userId: string, provider: IdentityProvider, externalId: string): Promise<boolean>;
 };
 
 export type UsersPort = {
