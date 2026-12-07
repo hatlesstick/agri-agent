@@ -1,0 +1,72 @@
+import { Inject, Injectable } from "@nestjs/common";
+import { and, eq, gt, isNull } from "drizzle-orm";
+import type { OAuthClientInformationFull } from "@modelcontextprotocol/sdk/shared/auth.js";
+import { DATABASE, type DatabaseHandle } from "@/database";
+import { mcpOAuthClients, mcpOAuthCodes, mcpOAuthTokens } from "@/database/schema";
+import type { CodeRow, McpOAuthPort, NewCode, NewToken, TokenKind, TokenRow } from "@/modules/mcp/oauth/mcp-oauth.types";
+
+@Injectable()
+export class McpOAuthRepository implements McpOAuthPort {
+  constructor(@Inject(DATABASE) private readonly database: DatabaseHandle) {}
+
+  async saveClient(client: OAuthClientInformationFull): Promise<void> {
+    await this.database.get().insert(mcpOAuthClients).values({ clientId: client.client_id, metadata: client });
+  }
+
+  async findClient(clientId: string): Promise<OAuthClientInformationFull | undefined> {
+    const [row] = await this.database.get().select().from(mcpOAuthClients).where(eq(mcpOAuthClients.clientId, clientId)).limit(1);
+    return row ? (row.metadata as OAuthClientInformationFull) : undefined;
+  }
+
+  async saveCode(row: NewCode): Promise<void> {
+    await this.database.get().insert(mcpOAuthCodes).values(row);
+  }
+
+  async consumeCode(codeHash: string, now: Date): Promise<CodeRow | undefined> {
+    const [row] = await this.database
+      .get()
+      .update(mcpOAuthCodes)
+      .set({ usedAt: now })
+      .where(and(eq(mcpOAuthCodes.codeHash, codeHash), isNull(mcpOAuthCodes.usedAt), gt(mcpOAuthCodes.expiresAt, now)))
+      .returning();
+    if (!row) return undefined;
+    return {
+      codeHash: row.codeHash,
+      clientId: row.clientId,
+      userId: row.userId,
+      redirectUri: row.redirectUri,
+      codeChallenge: row.codeChallenge,
+      scopes: row.scopes,
+      resource: row.resource,
+      expiresAt: row.expiresAt,
+      usedAt: row.usedAt,
+    };
+  }
+
+  async saveToken(row: NewToken): Promise<void> {
+    await this.database.get().insert(mcpOAuthTokens).values(row);
+  }
+
+  async findToken(tokenHash: string, kind: TokenKind, now: Date): Promise<TokenRow | undefined> {
+    const [row] = await this.database
+      .get()
+      .select()
+      .from(mcpOAuthTokens)
+      .where(and(eq(mcpOAuthTokens.tokenHash, tokenHash), eq(mcpOAuthTokens.kind, kind), gt(mcpOAuthTokens.expiresAt, now)))
+      .limit(1);
+    if (!row) return undefined;
+    return { ...row, kind: row.kind, revoked: row.revoked };
+  }
+
+  async revokeToken(tokenHash: string): Promise<void> {
+    await this.database.get().update(mcpOAuthTokens).set({ revoked: true }).where(eq(mcpOAuthTokens.tokenHash, tokenHash));
+  }
+
+  async revokeFamily(userId: string, clientId: string): Promise<void> {
+    await this.database
+      .get()
+      .update(mcpOAuthTokens)
+      .set({ revoked: true })
+      .where(and(eq(mcpOAuthTokens.userId, userId), eq(mcpOAuthTokens.clientId, clientId)));
+  }
+}
