@@ -18,4 +18,12 @@ describe("NavLinks", () => {
     expect(screen.getByRole("link", { name: "Чат" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: "Сьогодні" }).getAttribute("aria-current")).toBeNull();
   });
+
+  it("links to the MCP connection guide", () => {
+    window.history.replaceState({}, "", "/mcp-guide");
+    render(<NavLinks variant="top" />);
+    const link = screen.getByRole("link", { name: "MCP" });
+    expect(link.getAttribute("href")).toBe("/mcp-guide");
+    expect(link.getAttribute("aria-current")).toBe("page");
+  });
 });
