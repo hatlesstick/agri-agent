@@ -65,7 +65,7 @@ export class McpOAuthProvider implements OAuthServerProvider {
   }
 
   async challengeForAuthorizationCode(client: OAuthClientInformationFull, authorizationCode: string): Promise<string> {
-    const row = await this.store.consumeCode(hashOpaqueToken(authorizationCode), this.clock());
+    const row = await this.store.findCode(hashOpaqueToken(authorizationCode), this.clock());
     if (!row || row.clientId !== client.client_id) throw new InvalidGrantError("Invalid authorization code");
     return row.codeChallenge;
   }

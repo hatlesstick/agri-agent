@@ -15,6 +15,7 @@ export function configureApp(app: NestExpressApplication, env: ApiEnv): void {
   app.disable("x-powered-by");
   app.use(securityHeaders);
   app.useBodyParser("json", { limit: CHAT_LIMITS.maxBodyBytes });
+  app.useBodyParser("urlencoded", { extended: false, limit: CHAT_LIMITS.maxBodyBytes });
   app.useGlobalFilters(new ProblemDetailsFilter());
   app.useGlobalPipes(new StandardSchemaValidationPipe({ exceptionFactory: () => problem("invalid_request", 400) }));
   app.enableShutdownHooks();

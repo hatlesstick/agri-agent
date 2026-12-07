@@ -5,6 +5,20 @@ import { DATABASE, type DatabaseHandle } from "@/database";
 import { mcpOAuthClients, mcpOAuthCodes, mcpOAuthGrants, mcpOAuthTokens } from "@/database/schema";
 import type { CodeRow, McpOAuthPort, NewCode, NewToken, TokenKind, TokenRow } from "@/modules/mcp/oauth/mcp-oauth.types";
 
+function toCodeRow(row: typeof mcpOAuthCodes.$inferSelect): CodeRow {
+  return {
+    codeHash: row.codeHash,
+    clientId: row.clientId,
+    userId: row.userId,
+    redirectUri: row.redirectUri,
+    codeChallenge: row.codeChallenge,
+    scopes: row.scopes,
+    resource: row.resource,
+    expiresAt: row.expiresAt,
+    usedAt: row.usedAt,
+  };
+}
+
 @Injectable()
 export class McpOAuthRepository implements McpOAuthPort {
   constructor(@Inject(DATABASE) private readonly database: DatabaseHandle) {}
@@ -22,6 +36,16 @@ export class McpOAuthRepository implements McpOAuthPort {
     await this.database.get().insert(mcpOAuthCodes).values(row);
   }
 
+  async findCode(codeHash: string, now: Date): Promise<CodeRow | undefined> {
+    const [row] = await this.database
+      .get()
+      .select()
+      .from(mcpOAuthCodes)
+      .where(and(eq(mcpOAuthCodes.codeHash, codeHash), isNull(mcpOAuthCodes.usedAt), gt(mcpOAuthCodes.expiresAt, now)))
+      .limit(1);
+    return row ? toCodeRow(row) : undefined;
+  }
+
   async consumeCode(codeHash: string, now: Date): Promise<CodeRow | undefined> {
     const [row] = await this.database
       .get()
@@ -29,18 +53,7 @@ export class McpOAuthRepository implements McpOAuthPort {
       .set({ usedAt: now })
       .where(and(eq(mcpOAuthCodes.codeHash, codeHash), isNull(mcpOAuthCodes.usedAt), gt(mcpOAuthCodes.expiresAt, now)))
       .returning();
-    if (!row) return undefined;
-    return {
-      codeHash: row.codeHash,
-      clientId: row.clientId,
-      userId: row.userId,
-      redirectUri: row.redirectUri,
-      codeChallenge: row.codeChallenge,
-      scopes: row.scopes,
-      resource: row.resource,
-      expiresAt: row.expiresAt,
-      usedAt: row.usedAt,
-    };
+    return row ? toCodeRow(row) : undefined;
   }
 
   async saveToken(row: NewToken): Promise<void> {

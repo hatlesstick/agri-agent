@@ -31,6 +31,7 @@ export type McpOAuthPort = {
   saveClient(client: OAuthClientInformationFull): Promise<void>;
   findClient(clientId: string): Promise<OAuthClientInformationFull | undefined>;
   saveCode(row: NewCode): Promise<void>;
+  findCode(codeHash: string, now: Date): Promise<CodeRow | undefined>;
   consumeCode(codeHash: string, now: Date): Promise<CodeRow | undefined>;
   saveToken(row: NewToken): Promise<void>;
   findToken(tokenHash: string, kind: TokenKind, now: Date): Promise<TokenRow | undefined>;

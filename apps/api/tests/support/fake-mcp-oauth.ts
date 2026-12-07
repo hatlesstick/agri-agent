@@ -25,6 +25,11 @@ export function fakeMcpOAuthRepository(): McpOAuthPort & { codes: Map<string, Co
     async saveCode(row: NewCode) {
       codes.set(row.codeHash, { ...row, usedAt: null });
     },
+    async findCode(codeHash, now) {
+      const row = codes.get(codeHash);
+      if (!row || row.usedAt || row.expiresAt <= now) return undefined;
+      return row;
+    },
     async consumeCode(codeHash, now) {
       const row = codes.get(codeHash);
       if (!row || row.usedAt || row.expiresAt <= now) return undefined;
