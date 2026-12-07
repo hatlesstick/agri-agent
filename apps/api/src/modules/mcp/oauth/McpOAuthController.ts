@@ -4,6 +4,7 @@ import { mcpAuthRouter } from "@modelcontextprotocol/sdk/server/auth/router.js";
 import { API_ENV, type ApiEnv } from "@/config";
 import { McpOAuthProvider } from "@/modules/mcp/oauth/McpOAuthProvider";
 import { isAllowedReturnTo, renderLoginChooser } from "@/modules/mcp/oauth/McpLoginPage";
+import { localeFromCookie } from "@/modules/mcp/oauth/oauth-page-shell";
 
 type SdkRouter = ReturnType<typeof mcpAuthRouter>;
 
@@ -31,11 +32,11 @@ export class McpOAuthController {
   }
 
   @Get("mcp/login")
-  login(@Query("returnTo") returnTo: unknown, @Res() res: Response): void {
+  login(@Query("returnTo") returnTo: unknown, @Req() req: Request, @Res() res: Response): void {
     if (!isAllowedReturnTo(returnTo)) throw new BadRequestException("returnTo must point to /authorize");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
-    res.type("html").send(renderLoginChooser(returnTo));
+    res.type("html").send(renderLoginChooser(returnTo, localeFromCookie(req.headers.cookie)));
   }
 
   private router(): SdkRouter {

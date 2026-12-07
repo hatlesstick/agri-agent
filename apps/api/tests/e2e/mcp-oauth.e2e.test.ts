@@ -118,6 +118,14 @@ describe("MCP OAuth end to end", () => {
     expect(reused.status).toBe(400);
   });
 
+  it("keeps the Origin header on the consent form so the browser sends a same-origin POST", async () => {
+    const a = await start();
+    const clientId = await register(a);
+    const cookie = await signedInCookie(a);
+    const consent = await request(a.getHttpServer()).get(`/mcp/consent?${authorizeQuery(clientId)}`).set("Cookie", cookie);
+    expect(consent.headers["referrer-policy"]).toBe("same-origin");
+  });
+
   it("refuses consent posted from another origin", async () => {
     const a = await start();
     const clientId = await register(a);
