@@ -59,7 +59,7 @@ Backups are nightly `pg_dump -Fc` files, encrypted with AES-256 (`openssl enc -a
 
 ### One-time setup
 
-1. In Cloudflare: create an R2 bucket (for example `agri-agent-backups`) and an API token with **Object Read & Write** on that bucket only. Keep the token's access key and secret.
+1. In Cloudflare: use the R2 bucket `agri` (created 2026-12-07; it must hold only backups) and create an API token with **Object Read & Write** on that bucket only. Keep the token's access key and secret.
 2. On the server, as `deploy`:
    ```bash
    cd /opt/agri-agent
