@@ -1,9 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import type { OAuthClientInformationFull } from "@modelcontextprotocol/sdk/shared/auth.js";
 import { DATABASE, type DatabaseHandle } from "@/database";
 import { mcpOAuthClients, mcpOAuthCodes, mcpOAuthGrants, mcpOAuthTokens } from "@/database/schema";
-import type { CodeRow, McpOAuthPort, NewCode, NewToken, TokenKind, TokenRow } from "@/modules/identity/mcp-oauth/mcp-oauth.types";
+import type { CodeRow, McpGrant, McpOAuthPort, NewCode, NewToken, TokenKind, TokenRow } from "@/modules/identity/mcp-oauth/mcp-oauth.types";
 
 function toCodeRow(row: typeof mcpOAuthCodes.$inferSelect): CodeRow {
   return {
@@ -95,5 +95,29 @@ export class McpOAuthRepository implements McpOAuthPort {
 
   async saveGrant(userId: string, clientId: string): Promise<void> {
     await this.database.get().insert(mcpOAuthGrants).values({ userId, clientId }).onConflictDoNothing();
+  }
+
+  async listGrants(userId: string): Promise<McpGrant[]> {
+    const rows = await this.database
+      .get()
+      .select({ clientId: mcpOAuthGrants.clientId, metadata: mcpOAuthClients.metadata, connectedAt: mcpOAuthGrants.createdAt })
+      .from(mcpOAuthGrants)
+      .innerJoin(mcpOAuthClients, eq(mcpOAuthClients.clientId, mcpOAuthGrants.clientId))
+      .where(eq(mcpOAuthGrants.userId, userId))
+      .orderBy(desc(mcpOAuthGrants.createdAt));
+    return rows.map((row) => ({
+      clientId: row.clientId,
+      name: (row.metadata as { client_name?: string }).client_name ?? row.clientId,
+      connectedAt: row.connectedAt,
+    }));
+  }
+
+  async removeGrant(userId: string, clientId: string): Promise<boolean> {
+    const deleted = await this.database
+      .get()
+      .delete(mcpOAuthGrants)
+      .where(and(eq(mcpOAuthGrants.userId, userId), eq(mcpOAuthGrants.clientId, clientId)))
+      .returning({ clientId: mcpOAuthGrants.clientId });
+    return deleted.length > 0;
   }
 }

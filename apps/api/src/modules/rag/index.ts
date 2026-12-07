@@ -1,10 +1,10 @@
-export type { DocChunk, DocumentError, RagCandidate, RagEngine, SearchHit } from "@/modules/rag/rag.types";
+export type { DocChunk, DocsCorpusPort, DocumentError, RagCandidate, RagEngine, SearchHit } from "@/modules/rag/rag.types";
 export { DOCS_DIR, DocsRepository } from "@/modules/rag/adapters/DocsRepository";
 export { EMBEDDING_MODEL } from "@/modules/rag/embeddings/embedding-model";
 export { LangChainRagEngine } from "@/modules/rag/adapters/LangChainRagEngine";
 export { createDatabaseRagEngine, createMockRagEngine, createStandaloneRagEngine } from "@/modules/rag/create-rag-engine";
 export { mockEmbedding } from "@/modules/rag/embeddings/mock-embedding";
-export { DOCUMENT_EMBEDDER, RAG_ENGINE } from "@/modules/rag/rag.tokens";
+export { DOCS_CORPUS, DOCUMENT_EMBEDDER, RAG_ENGINE } from "@/modules/rag/rag.tokens";
 export { RagIndexingService } from "@/modules/rag/RagIndexingService";
 export { RagModule } from "@/modules/rag/RagModule";
 export { DEFAULT_TOP_K } from "@/modules/rag/domain/search";

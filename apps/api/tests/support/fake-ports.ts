@@ -53,6 +53,14 @@ export function fakeIdentityRepositories(clock: () => Date) {
       identityOwners.set(key, userId);
       return true;
     },
+    async countProviderIdentities(userId, provider) {
+      return [...identityOwners.entries()].filter(([key, owner]) => owner === userId && key.startsWith(`${provider}:`)).length;
+    },
+    async detachAll(userId, provider) {
+      const keys = [...identityOwners.entries()].filter(([key, owner]) => owner === userId && key.startsWith(`${provider}:`)).map(([key]) => key);
+      for (const key of keys) identityOwners.delete(key);
+      return keys.length;
+    },
     async detach(userId, provider, externalId) {
       const key = `${provider}:${externalId}`;
       if (identityOwners.get(key) !== userId) return false;

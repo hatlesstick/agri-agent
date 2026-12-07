@@ -4,16 +4,24 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { AGENT_PORTS, type AgentPorts } from "@/modules/agent";
 import { registerMcpTools } from "@/modules/mcp/mcp.tools";
+import { registerMcpResources } from "@/modules/mcp/mcp.resources";
+import { registerMcpPrompts } from "@/modules/mcp/mcp.prompts";
+import { DOCS_CORPUS, type DocsCorpusPort } from "@/modules/rag";
 
 export const MCP_SERVER_INFO = { name: "agri-agent", version: "0.1.0" } as const;
 
 @Injectable()
 export class McpService {
-  constructor(@Inject(AGENT_PORTS) private readonly ports: AgentPorts) {}
+  constructor(
+    @Inject(AGENT_PORTS) private readonly ports: AgentPorts,
+    @Inject(DOCS_CORPUS) private readonly docs: DocsCorpusPort,
+  ) {}
 
   createServer(userId: string): McpServer {
     const server = new McpServer(MCP_SERVER_INFO);
     registerMcpTools(server, { ports: this.ports, now: () => new Date(), userId });
+    registerMcpResources(server, { userId, fields: this.ports.fields, docs: this.docs });
+    registerMcpPrompts(server);
     return server;
   }
 

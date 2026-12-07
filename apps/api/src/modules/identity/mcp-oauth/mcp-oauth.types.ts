@@ -39,4 +39,8 @@ export type McpOAuthPort = {
   revokeFamily(userId: string, clientId: string): Promise<void>;
   hasGrant(userId: string, clientId: string): Promise<boolean>;
   saveGrant(userId: string, clientId: string): Promise<void>;
+  listGrants(userId: string): Promise<McpGrant[]>;
+  removeGrant(userId: string, clientId: string): Promise<boolean>;
 };
+
+export type McpGrant = { clientId: string; name: string; connectedAt: Date };

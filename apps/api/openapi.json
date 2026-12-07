@@ -79,6 +79,178 @@
         ]
       }
     },
+    "/.well-known/oauth-authorization-server": {
+      "delete": {
+        "operationId": "McpOAuthController_oauth_delete",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "get": {
+        "operationId": "McpOAuthController_oauth_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "head": {
+        "operationId": "McpOAuthController_oauth_head",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "options": {
+        "operationId": "McpOAuthController_oauth_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "patch": {
+        "operationId": "McpOAuthController_oauth_patch",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "post": {
+        "operationId": "McpOAuthController_oauth_post",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "put": {
+        "operationId": "McpOAuthController_oauth_put",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      }
+    },
+    "/.well-known/oauth-protected-resource/mcp": {
+      "delete": {
+        "operationId": "McpOAuthController_oauth_delete",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "get": {
+        "operationId": "McpOAuthController_oauth_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "head": {
+        "operationId": "McpOAuthController_oauth_head",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "options": {
+        "operationId": "McpOAuthController_oauth_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "patch": {
+        "operationId": "McpOAuthController_oauth_patch",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "post": {
+        "operationId": "McpOAuthController_oauth_post",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "put": {
+        "operationId": "McpOAuthController_oauth_put",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      }
+    },
     "/account/link-code": {
       "post": {
         "operationId": "IdentityLinkController_issue",
@@ -211,6 +383,92 @@
         },
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/authorize": {
+      "delete": {
+        "operationId": "McpOAuthController_oauth_delete",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "get": {
+        "operationId": "McpOAuthController_oauth_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "head": {
+        "operationId": "McpOAuthController_oauth_head",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "options": {
+        "operationId": "McpOAuthController_oauth_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "patch": {
+        "operationId": "McpOAuthController_oauth_patch",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "post": {
+        "operationId": "McpOAuthController_oauth_post",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "put": {
+        "operationId": "McpOAuthController_oauth_put",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
         ]
       }
     },
@@ -608,6 +866,84 @@
         ]
       }
     },
+    "/mcp": {
+      "delete": {
+        "operationId": "McpController_remove",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Mcp"
+        ]
+      },
+      "get": {
+        "operationId": "McpController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Mcp"
+        ]
+      },
+      "post": {
+        "operationId": "McpController_post",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Mcp"
+        ]
+      }
+    },
+    "/mcp/consent": {
+      "get": {
+        "operationId": "McpConsentController_show",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpConsent"
+        ]
+      },
+      "post": {
+        "operationId": "McpConsentController_decide",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpConsent"
+        ]
+      }
+    },
+    "/mcp/login": {
+      "get": {
+        "operationId": "McpOAuthController_login",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      }
+    },
     "/me": {
       "get": {
         "operationId": "MeController_me",
@@ -684,6 +1020,323 @@
         },
         "tags": [
           "session"
+        ]
+      }
+    },
+    "/me/mcp": {
+      "get": {
+        "operationId": "McpConnectionsController_describe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "clients": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "clientId": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "connectedAt": {
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "clientId",
+                          "name",
+                          "connectedAt"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "keyCount": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "clients",
+                    "keyCount"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "MCP clients the signed-in user has connected, and how many personal MCP keys exist."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "forbidden"
+          }
+        },
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/me/mcp/clients/{clientId}": {
+      "delete": {
+        "operationId": "McpConnectionsController_disconnectClient",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "The client's grant is removed and its tokens are revoked."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "not_found"
+          }
+        },
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/me/mcp/keys": {
+      "delete": {
+        "operationId": "McpConnectionsController_revokeKeys",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "revoked": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "revoked"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Every personal MCP key of the user is revoked. Keys are shown once and cannot be listed."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "forbidden"
+          }
+        },
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/register": {
+      "delete": {
+        "operationId": "McpOAuthController_oauth_delete",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "get": {
+        "operationId": "McpOAuthController_oauth_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "head": {
+        "operationId": "McpOAuthController_oauth_head",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "options": {
+        "operationId": "McpOAuthController_oauth_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "patch": {
+        "operationId": "McpOAuthController_oauth_patch",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "post": {
+        "operationId": "McpOAuthController_oauth_post",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "put": {
+        "operationId": "McpOAuthController_oauth_put",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      }
+    },
+    "/revoke": {
+      "delete": {
+        "operationId": "McpOAuthController_oauth_delete",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "get": {
+        "operationId": "McpOAuthController_oauth_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "head": {
+        "operationId": "McpOAuthController_oauth_head",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "options": {
+        "operationId": "McpOAuthController_oauth_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "patch": {
+        "operationId": "McpOAuthController_oauth_patch",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "post": {
+        "operationId": "McpOAuthController_oauth_post",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "put": {
+        "operationId": "McpOAuthController_oauth_put",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
         ]
       }
     },
@@ -929,6 +1582,92 @@
         },
         "tags": [
           "telegram"
+        ]
+      }
+    },
+    "/token": {
+      "delete": {
+        "operationId": "McpOAuthController_oauth_delete",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "get": {
+        "operationId": "McpOAuthController_oauth_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "head": {
+        "operationId": "McpOAuthController_oauth_head",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "options": {
+        "operationId": "McpOAuthController_oauth_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "patch": {
+        "operationId": "McpOAuthController_oauth_patch",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "post": {
+        "operationId": "McpOAuthController_oauth_post",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
+        ]
+      },
+      "put": {
+        "operationId": "McpOAuthController_oauth_put",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "McpOAuth"
         ]
       }
     }

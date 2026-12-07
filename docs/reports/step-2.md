@@ -44,9 +44,10 @@ Status: **Part A is done and live on production.** Stages 2.9 (MCP server) and 2
 - CI on `main` is disabled in the repository settings, so the Deploy workflow does not start after a green CI run. The API deploy was dispatched manually.
 
 ## Deferred or open
-- **Stage 2.9d (MCP):** resources, prompts, a stdio entry point, and a UI to revoke connected clients and grants. Recorded in `docs/tech-debt.md`.
+- **Stage 2.9d (MCP):** done in the follow-up PRs after this report: connected clients and keys can be revoked from account settings; `agri://fields`, `agri://docs/{file}`, the `check-spray-window` prompt and the stdio entry (`pnpm --silent --filter @agri/api mcp:stdio`) are built. Remaining debt: no per-key revoke (`docs/tech-debt.md`).
 - **Open design question:** where a success checkmark should appear in the consent and login flow. No success state exists yet.
 - **Pending, developer:** verify a Langfuse trace for a web chat, a Telegram message and a spray check, and confirm the `channel`, `userId` and `sessionId` tags.
 - **Pending, developer:** decide whether to re-enable CI on `main`.
+- **Stage 2.8 (hardening):** the code and runbook are done; four items need the developer, see the next line.
 - **Pending, developer:** the items from the 2.8 report still apply: the backup passphrase copy, the external uptime monitor, the AI Gateway spend alert and `ACME_EMAIL` on the server.
 - **Not started:** the Ukrainian city-name eval (listed in 2.10 scope, deferred to a real-model run).
