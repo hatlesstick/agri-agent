@@ -31,6 +31,7 @@ const apiEnvSchema = z.object({
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).optional(),
   PROXY_AUTH_SECRET: z.string().min(32).optional(),
   SWAGGER_ENABLED: flag,
+  MCP_ENABLED: flag,
   CACHE_DRIVER: z.enum(["memory", "redis"]).default("memory"),
   REDIS_URL: z.url({ protocol: /^rediss?$/ }).optional(),
   PUBLIC_APP_ORIGIN: z.url({ protocol: /^https?$/ }).optional(),

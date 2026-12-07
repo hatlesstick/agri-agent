@@ -14,6 +14,7 @@ import { ConversationsModule } from "@/modules/conversations";
 import { JobsModule } from "@/modules/jobs";
 import { IdentityModule } from "@/modules/identity";
 import { SprayCheckModule } from "@/modules/spray-check";
+import { McpModule } from "@/modules/mcp";
 import { ObservabilityModule, pinoHttpOptions } from "@/observability";
 
 @Module({})
@@ -21,7 +22,7 @@ export class AppModule {
   static register(env: ApiEnv): DynamicModule {
     return {
       module: AppModule,
-      imports: [ConfigModule.forRoot(env), LoggerModule.forRoot({ pinoHttp: pinoHttpOptions(env) }), DatabaseModule, ClockModule, RateLimitModule, HttpModule, CacheModule, ObservabilityModule, IdentityModule, FieldsModule, ApprovalsModule, PrivacyModule, ConversationsModule, JobsModule, ChatModule, SprayCheckModule],
+      imports: [ConfigModule.forRoot(env), LoggerModule.forRoot({ pinoHttp: pinoHttpOptions(env) }), DatabaseModule, ClockModule, RateLimitModule, HttpModule, CacheModule, ObservabilityModule, IdentityModule, FieldsModule, ApprovalsModule, PrivacyModule, ConversationsModule, JobsModule, ChatModule, SprayCheckModule, McpModule],
     };
   }
 }
