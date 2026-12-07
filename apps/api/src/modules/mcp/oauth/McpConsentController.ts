@@ -36,14 +36,12 @@ export class McpConsentController {
       res.redirect(302, `/mcp/login?returnTo=${encodeURIComponent(`/authorize?${authorizeQuery}`)}`);
       return;
     }
-    const redirectUri = new URL(this.redirectOf(pairs));
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
     res.setHeader("Referrer-Policy", "same-origin");
     res.type("html").send(
       renderConsentPage({
         clientName: client.client_name ?? client.client_id,
-        redirectHost: redirectUri.host,
         params: pairs,
         action: "/mcp/consent",
         cancelUrl: this.cancelUrl(pairs),

@@ -2,7 +2,6 @@ import { escapeHtml, renderOAuthPage, type PageLocale } from "@/modules/mcp/oaut
 
 export type ConsentView = {
   clientName: string;
-  redirectHost: string;
   params: Array<[string, string]>;
   action: string;
   cancelUrl: string;
@@ -14,7 +13,6 @@ const COPY = {
     title: "Дозволити доступ до Agri Agent",
     heading: (client: string) => `Дозволити ${client} доступ до Agri Agent?`,
     scope: "Клієнт зможе читати ваші поля та погоду. Пропозиції він може надіслати, але вносите їх тільки ви в застосунку.",
-    returns: (host: string) => `Після дозволу клієнт повернеться на <strong>${host}</strong>.`,
     allow: "Дозволити",
     cancel: "Скасувати",
   },
@@ -22,7 +20,6 @@ const COPY = {
     title: "Allow access to Agri Agent",
     heading: (client: string) => `Allow ${client} to use Agri Agent?`,
     scope: "The client can read your fields and the weather. It can send proposals, and you confirm them in the app.",
-    returns: (host: string) => `After you allow, the client returns to <strong>${host}</strong>.`,
     allow: "Allow",
     cancel: "Cancel",
   },
@@ -36,7 +33,6 @@ export function renderConsentPage(view: ConsentView): string {
     title: copy.title,
     body: `<h1>${escapeHtml(copy.heading(view.clientName))}</h1>
 <p>${escapeHtml(copy.scope)}</p>
-<p>${copy.returns(escapeHtml(view.redirectHost))}</p>
 <form method="post" action="${escapeHtml(view.action)}">
 ${hidden}
 <div class="actions">
