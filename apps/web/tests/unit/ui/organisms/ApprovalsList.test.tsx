@@ -46,4 +46,11 @@ describe("ApprovalsList", () => {
     render(<ApprovalsList actions={[]} onDecide={() => {}} {...base} loadFailed />);
     expect(screen.getByText("Не вдалося виконати дію. Спробуйте ще раз.")).toBeTruthy();
   });
+
+  it("announces the save in a live status with a spinner while a decision is in flight", () => {
+    const { container } = render(<ApprovalsList {...base} actions={[saveAction]} deciding onDecide={() => {}} />);
+    const status = screen.getByRole("status");
+    expect(status.textContent).toBe("Зберігаємо…");
+    expect(container.querySelector('[role="status"] [aria-hidden]')).not.toBeNull();
+  });
 });

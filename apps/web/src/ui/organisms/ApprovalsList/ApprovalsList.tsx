@@ -3,6 +3,7 @@
 import type React from "react";
 import { ApprovalCard } from "@/ui/organisms/ApprovalCard";
 import { Skeleton } from "@/ui/atoms/Skeleton";
+import { Spinner } from "@/ui/atoms/Spinner";
 import { CLEARED, describeApproval, FIELD_LABEL_KEYS, KIND_LABEL_KEYS } from "@/ui/helpers/approval-description";
 import { useT } from "@/ui/hooks/useT";
 import type { ApprovalsListProps } from "@/ui/organisms/ApprovalsList/ApprovalsList.types";
@@ -51,7 +52,12 @@ export const ApprovalsList: React.FC<ApprovalsListProps> = ({ actions, loading, 
           </div>
         );
       })}
-      {deciding && <p className="text-ink-soft">{t("approval.saving")}</p>}
+      {deciding && (
+        <p role="status" className="flex min-h-11 items-center gap-2 text-ink-soft">
+          <Spinner />
+          {t("approval.saving")}
+        </p>
+      )}
     </div>
   );
 };
