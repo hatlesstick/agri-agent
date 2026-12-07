@@ -36,21 +36,23 @@ main() {
   encrypt "$WORK/db.dump" "$WORK/$NAME"
   rm -f "$WORK/db.dump"
 
+  prune_old_backups
+  enforce_size_cap "$(wc -c < "$WORK/$NAME" | tr -d ' ')"
+
   log "uploading $NAME to $BACKUP_R2_BUCKET"
   aws_cli s3 cp "/work/$NAME" "s3://$BACKUP_R2_BUCKET/$BACKUP_R2_PREFIX/$NAME" >/dev/null \
     || die "upload failed"
   verify_upload "$NAME" "$WORK/$NAME"
-
-  prune_old_backups
   log "done: $NAME"
 }
 
 require_config() {
   local name
-  for name in BACKUP_R2_ENDPOINT BACKUP_R2_BUCKET BACKUP_R2_PREFIX AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_DEFAULT_REGION BACKUP_PASSPHRASE_FILE BACKUP_RETENTION_DAYS BACKUP_AWS_CLI_IMAGE; do
+  for name in BACKUP_R2_ENDPOINT BACKUP_R2_BUCKET BACKUP_R2_PREFIX AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_DEFAULT_REGION BACKUP_PASSPHRASE_FILE BACKUP_RETENTION_DAYS BACKUP_MAX_BUCKET_BYTES BACKUP_AWS_CLI_IMAGE; do
     [ -n "${!name:-}" ] || die "$name is not set in $ENV_FILE"
   done
   [[ "$BACKUP_RETENTION_DAYS" =~ ^[1-9][0-9]*$ ]] || die "BACKUP_RETENTION_DAYS must be a positive integer"
+  [[ "$BACKUP_MAX_BUCKET_BYTES" =~ ^[1-9][0-9]*$ ]] || die "BACKUP_MAX_BUCKET_BYTES must be a positive integer"
 }
 
 encrypt() {
@@ -72,6 +74,20 @@ verify_upload() {
   local_size="$(wc -c < "$local_file" | tr -d ' ')"
   [ "$remote_size" = "$local_size" ] || die "uploaded $name has $remote_size bytes, expected $local_size"
   log "upload verified ($local_size bytes)"
+}
+
+stored_bytes() {
+  aws_cli s3api list-objects-v2 --bucket "$BACKUP_R2_BUCKET" --prefix "$BACKUP_R2_PREFIX/agri-" --query 'sum(Contents[].Size)' --output text 2>/dev/null
+}
+
+enforce_size_cap() {
+  local new_size="$1" stored
+  stored="$(stored_bytes)"
+  [[ "$stored" =~ ^[0-9]+$ ]] || stored=0
+  if [ $((stored + new_size)) -gt "$BACKUP_MAX_BUCKET_BYTES" ]; then
+    die "bucket would hold $((stored + new_size)) bytes after this upload, above the cap of $BACKUP_MAX_BUCKET_BYTES (lower BACKUP_RETENTION_DAYS or raise the cap knowingly; R2 free storage is 10 GB)"
+  fi
+  log "stored $stored bytes + new $new_size bytes, cap $BACKUP_MAX_BUCKET_BYTES"
 }
 
 prune_old_backups() {

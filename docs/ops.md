@@ -79,7 +79,14 @@ Backups are nightly `pg_dump -Fc` files, encrypted with AES-256 (`openssl enc -a
    30 3 * * * /opt/agri-agent/backup.sh >> /opt/agri-agent/state/backup.log 2>&1
    ```
 
-Retention: `BACKUP_RETENTION_DAYS` (default 14). `backup.sh` deletes objects with an older timestamp in their name after each successful upload. Deletion is by name, so a file renamed by hand is never pruned.
+Keeping it free: Cloudflare R2 includes 10 GB of Standard storage per month and free operations well above our use (a nightly run is about 4 requests). The script enforces this itself:
+
+- `BACKUP_RETENTION_DAYS` (default 14): before each upload, objects with an older timestamp in their name are deleted. Deletion is by name, so a file renamed by hand is never pruned.
+- `BACKUP_MAX_BUCKET_BYTES` (default 9 000 000 000, under the 10 GB free tier): the sum of everything under the prefix plus the new file must stay below it, otherwise the run stops before uploading and logs the numbers. Nothing else is deleted to make room. If it trips, either the dump grew (check the database) or the cap needs a deliberate change.
+- Keep the bucket for backups only; the cap counts every object under the prefix.
+- Storage of a dump is measured by R2 monthly, so the average over a month is what counts; 14 days of a few hundred MB is far below the cap.
+
+Billing guard (not verified by us): in the Cloudflare dashboard, check whether the account has a spending limit or billing notification for R2 and turn on the notification. The script's cap is the primary guard.
 
 The local pre-deploy snapshots (`backups/pre-deploy-*.dump`, last 10) stay on the same disk. They are for a quick rollback, not for disaster recovery.
 
