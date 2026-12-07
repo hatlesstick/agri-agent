@@ -18,9 +18,13 @@ import { IdentityLinkController } from "@/modules/identity/IdentityLinkControlle
 import { IdentityLinkService } from "@/modules/identity/IdentityLinkService";
 import { LinkRepository } from "@/modules/identity/repositories/LinkRepository";
 import { McpKeysService } from "@/modules/identity/mcp/McpKeysService";
+import { MCP_OAUTH_REPOSITORY } from "@/modules/identity/mcp-oauth/mcp-oauth.tokens";
+import { McpOAuthRepository } from "@/modules/identity/repositories/McpOAuthRepository";
+import { McpConnectionsController } from "@/modules/identity/McpConnectionsController";
+import { McpConnectionsService } from "@/modules/identity/mcp-connections/McpConnectionsService";
 
 @Module({
-  controllers: [SessionController, AuthController, MeController, IdentityLinkController],
+  controllers: [SessionController, AuthController, MeController, IdentityLinkController, McpConnectionsController],
   providers: [
     { provide: USERS_REPOSITORY, useClass: UsersRepository },
     { provide: IDENTITIES_REPOSITORY, useClass: IdentitiesRepository },
@@ -32,8 +36,10 @@ import { McpKeysService } from "@/modules/identity/mcp/McpKeysService";
     LinkRepository,
     IdentityLinkService,
     McpKeysService,
+    McpConnectionsService,
+    { provide: MCP_OAUTH_REPOSITORY, useClass: McpOAuthRepository },
     { provide: OAUTH_RUNTIME, inject: [API_ENV], useFactory: (env: ApiEnv) => createOAuthRuntime(env) },
   ],
-  exports: [USERS_REPOSITORY, IDENTITIES_REPOSITORY, SESSIONS_REPOSITORY, SessionService, SessionGuard, IdentityLinkService, McpKeysService],
+  exports: [USERS_REPOSITORY, IDENTITIES_REPOSITORY, SESSIONS_REPOSITORY, SessionService, SessionGuard, IdentityLinkService, McpKeysService, MCP_OAUTH_REPOSITORY],
 })
 export class IdentityModule {}

@@ -3,10 +3,12 @@
 import type React from "react";
 import { useAccount } from "@/ui/hooks/useAccount";
 import { useForgetMyData } from "@/ui/hooks/useForgetMyData";
+import { useMcpConnections } from "@/ui/hooks/useMcpConnections";
 import { ForgetMyData } from "@/ui/organisms/ForgetMyData";
-import { useT } from "@/ui/hooks/useT";
+import { useLocale, useT } from "@/ui/hooks/useT";
 import { AccountMenu } from "@/ui/molecules/AccountMenu";
 import { LocaleSwitch } from "@/ui/organisms/LocaleSwitch";
+import { McpConnections } from "@/ui/organisms/McpConnections";
 import { ThemeSwitch } from "@/ui/organisms/ThemeSwitch";
 import { TelegramLink } from "@/ui/organisms/TelegramLink";
 
@@ -14,6 +16,8 @@ export const AccountPanel: React.FC = () => {
   const account = useAccount();
   const forget = useForgetMyData();
   const t = useT();
+  const [locale] = useLocale();
+  const connections = useMcpConnections(Boolean(account.me?.signedIn && account.menuOpen));
   return (
     <AccountMenu
       me={account.me}
@@ -35,6 +39,17 @@ export const AccountPanel: React.FC = () => {
             <LocaleSwitch />
           </div>
           {account.me?.signedIn ? <TelegramLink /> : null}
+          {account.me?.signedIn ? (
+            <McpConnections
+              data={connections.data}
+              loading={connections.loading}
+              pending={connections.pending}
+              failed={connections.failed}
+              locale={locale}
+              onDisconnect={connections.disconnect}
+              onRevokeKeys={connections.revokeKeys}
+            />
+          ) : null}
           <ForgetMyData pending={forget.pending} failed={forget.failed} result={forget.result} onConfirm={forget.run} />
         </div>
       }

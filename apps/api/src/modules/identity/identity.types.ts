@@ -17,6 +17,8 @@ export type IdentitiesPort = {
   findUserId(provider: IdentityProvider, externalId: string): Promise<string | null>;
   attach(userId: string, provider: IdentityProvider, externalId: string): Promise<boolean>;
   detach(userId: string, provider: IdentityProvider, externalId: string): Promise<boolean>;
+  countProviderIdentities(userId: string, provider: IdentityProvider): Promise<number>;
+  detachAll(userId: string, provider: IdentityProvider): Promise<number>;
 };
 
 export type UsersPort = {

@@ -57,6 +57,24 @@ export class IdentitiesRepository {
     return deleted.length > 0;
   }
 
+  async countProviderIdentities(userId: string, provider: IdentityProvider): Promise<number> {
+    const rows = await this.database
+      .get()
+      .select({ id: identities.id })
+      .from(identities)
+      .where(and(eq(identities.userId, userId), eq(identities.provider, provider)));
+    return rows.length;
+  }
+
+  async detachAll(userId: string, provider: IdentityProvider): Promise<number> {
+    const deleted = await this.database
+      .get()
+      .delete(identities)
+      .where(and(eq(identities.userId, userId), eq(identities.provider, provider)))
+      .returning({ id: identities.id });
+    return deleted.length;
+  }
+
   async findUserId(provider: IdentityProvider, externalId: string): Promise<string | null> {
     const [row] = await this.database
       .get()

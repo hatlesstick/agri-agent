@@ -16,6 +16,17 @@ export function fakeMcpOAuthRepository(): McpOAuthPort & { codes: Map<string, Co
     async saveGrant(userId, clientId) {
       grants.add(`${userId}:${clientId}`);
     },
+    async listGrants(userId) {
+      return [...grants]
+        .filter((key) => key.startsWith(`${userId}:`))
+        .map((key) => {
+          const clientId = key.slice(userId.length + 1);
+          return { clientId, name: String(clients.get(clientId)?.client_name ?? clientId), connectedAt: new Date(0) };
+        });
+    },
+    async removeGrant(userId, clientId) {
+      return grants.delete(`${userId}:${clientId}`);
+    },
     async saveClient(client) {
       clients.set(client.client_id, client);
     },

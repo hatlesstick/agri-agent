@@ -6,6 +6,7 @@ export * from "@/contracts/fields";
 export * from "@/contracts/link";
 export * from "@/contracts/chat-message";
 export * from "@/contracts/errors";
+export * from "@/contracts/mcp-connections";
 export * from "@/contracts/me";
 export * from "@/contracts/privacy";
 export * from "@/contracts/session";
