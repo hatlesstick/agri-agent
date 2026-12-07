@@ -53,6 +53,12 @@ export function fakeIdentityRepositories(clock: () => Date) {
       identityOwners.set(key, userId);
       return true;
     },
+    async detach(userId, provider, externalId) {
+      const key = `${provider}:${externalId}`;
+      if (identityOwners.get(key) !== userId) return false;
+      identityOwners.delete(key);
+      return true;
+    },
     async findOrCreateUser({ provider, externalId }) {
       const key = `${provider}:${externalId}`;
       const existing = identityOwners.get(key);

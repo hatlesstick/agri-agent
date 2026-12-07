@@ -44,7 +44,8 @@ Known gaps that are deliberately deferred. Each item says where it is planned to
 | `/forget` must scrub audit payloads and decide `usage_daily` retention | Personal data kept after deletion | 2.5 |
 | JSON RAG index and home-made chunker | Two RAG paths to maintain | 2.4 |
 | `area_ha` rounded to 2 decimals | Precision loss for small plots | E2 (PostGIS area) |
-| MCP endpoint `/mcp` has no authentication (read-only tools only, off unless `MCP_ENABLED=1`) | Anyone who can reach an enabled deployment can call the weather and document tools; no per-user data yet | 2.9b (per-user keys, `identities(mcp)`) |
+| MCP keys have no UI and no revoke command (issue via `pnpm --filter @agri/api mcp:key`, revoke by deleting the `identities(mcp)` row) | Support work for key issue and revoke | 2.9b follow-up |
+| MCP stdio entry, resources and prompts not built | Desktop clients (Claude Desktop, Cursor) cannot connect yet | 2.9b (rest) |
 
 ## Web, CI and tooling
 | Item | Risk if left | Planned |

@@ -1,6 +1,6 @@
 export { createAgriAgent, createSprayCheckAgent, type AgentFactoryOptions, type AgriAgent, type AgriAgentUIMessage } from "@/modules/agent/core/agent";
 export { AGENT_PORTS } from "@/modules/agent/agent.tokens";
-export type { AgentPorts } from "@/modules/agent/agent.types";
+export type { AgentApprovalsPort, AgentFieldsPort, AgentPorts } from "@/modules/agent/agent.types";
 export { AgentModule } from "@/modules/agent/AgentModule";
 export { createAgentPorts, type StandaloneAgentPorts } from "@/modules/agent/core/create-agent-ports";
 export { SCREEN_REFUSAL, screenInput, type ScreenVerdict } from "@/modules/agent/guardrails/input-screen";

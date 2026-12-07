@@ -17,6 +17,7 @@ import { SessionService } from "@/modules/identity/session/SessionService";
 import { IdentityLinkController } from "@/modules/identity/IdentityLinkController";
 import { IdentityLinkService } from "@/modules/identity/IdentityLinkService";
 import { LinkRepository } from "@/modules/identity/repositories/LinkRepository";
+import { McpKeysService } from "@/modules/identity/mcp/McpKeysService";
 
 @Module({
   controllers: [SessionController, AuthController, MeController, IdentityLinkController],
@@ -30,8 +31,9 @@ import { LinkRepository } from "@/modules/identity/repositories/LinkRepository";
     AccountService,
     LinkRepository,
     IdentityLinkService,
+    McpKeysService,
     { provide: OAUTH_RUNTIME, inject: [API_ENV], useFactory: (env: ApiEnv) => createOAuthRuntime(env) },
   ],
-  exports: [USERS_REPOSITORY, IDENTITIES_REPOSITORY, SESSIONS_REPOSITORY, SessionService, SessionGuard, IdentityLinkService],
+  exports: [USERS_REPOSITORY, IDENTITIES_REPOSITORY, SESSIONS_REPOSITORY, SessionService, SessionGuard, IdentityLinkService, McpKeysService],
 })
 export class IdentityModule {}

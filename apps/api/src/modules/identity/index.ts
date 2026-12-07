@@ -2,6 +2,8 @@ export { IDENTITIES_REPOSITORY, SESSIONS_REPOSITORY, USERS_REPOSITORY } from "@/
 export type { FindOrCreateUserInput, FindOrCreateUserResult, IdentitiesPort, IdentityProvider, ResolvedSession, Session, SessionRequest, SessionsPort, User, UsersPort } from "@/modules/identity/identity.types";
 export { IdentityModule } from "@/modules/identity/IdentityModule";
 export { IdentityLinkService } from "@/modules/identity/IdentityLinkService";
+export { McpKeysService } from "@/modules/identity/mcp/McpKeysService";
+export { MCP_KEY_PREFIX, hashMcpKey, newMcpKey } from "@/modules/identity/mcp/mcp-keys";
 export { IdentitiesRepository } from "@/modules/identity/repositories/IdentitiesRepository";
 export { SessionsRepository } from "@/modules/identity/repositories/SessionsRepository";
 export { UsersRepository } from "@/modules/identity/repositories/UsersRepository";

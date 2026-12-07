@@ -6,8 +6,9 @@ import { fakeRag, fakeWeather } from "@tests/support/fake-ports";
 import { registerMcpTools } from "@/modules/mcp/mcp.tools";
 
 async function connect(ports: { weather: ReturnType<typeof fakeWeather>; rag: ReturnType<typeof fakeRag> }) {
+  const userId = "00000000-0000-4000-8000-000000000001";
   const server = new McpServer({ name: "agri-agent", version: "test" });
-  registerMcpTools(server, { ports: { weather: ports.weather, rag: ports.rag }, now: () => new Date("2026-11-11T08:30:00Z") });
+  registerMcpTools(server, { ports: { weather: ports.weather, rag: ports.rag }, now: () => new Date("2026-11-11T08:30:00Z"), userId });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
   const client = new Client({ name: "test-client", version: "1" });
