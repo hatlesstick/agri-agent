@@ -25,4 +25,9 @@ export type AgriChatTools = {
   proposeDeleteField: { input: ProposeDeleteFieldInput; output: ProposeChangeFieldOutput };
 };
 
-export type AgriChatMessage = UIMessage<unknown, never, AgriChatTools>;
+export const AGENT_STAGES = ["answering", "checking"] as const;
+export type AgentStage = (typeof AGENT_STAGES)[number];
+
+export type AgriChatData = { agentStatus: { stage: AgentStage } };
+
+export type AgriChatMessage = UIMessage<unknown, AgriChatData, AgriChatTools>;

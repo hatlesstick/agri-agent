@@ -75,6 +75,8 @@ export const en: Record<MessageKey, string> = {
   "chat.conversation": "Conversation",
   "chat.examples": "For example: “Can I spray in Lyon tomorrow?” or “What is the window in Berlin today?”",
   "chat.step": "step {step} · {seconds} s",
+  "chat.stage.answering": "Thinking…",
+  "chat.stage.checking": "Checking the answer…",
   "tool.raw": "Raw output",
   "tool.decision": "Decision",
   "tool.rejected": "Rejected",
