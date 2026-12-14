@@ -9,6 +9,8 @@ export { AGENT_TIMEOUT_MS, CHAT_MODEL, chatModel, FALLBACK_CHAT_MODEL, MAX_AGENT
 export { runSprayCheck, type SprayCheckInput } from "@/modules/agent/workflows/spray-check/run";
 export { buildSprayGraph, type AttemptRunner, type AttemptRun } from "@/modules/agent/workflows/multi-agent/spray-graph";
 export { createSprayAttemptRunner, type AttemptRunnerOptions } from "@/modules/agent/workflows/multi-agent/attempt";
+export { buildChatGraph, type ChatAttemptRunner, type ChatAttemptRun } from "@/modules/agent/workflows/multi-agent/chat-graph";
+export { createChatAttemptRunner, type ChatAttemptRunnerOptions } from "@/modules/agent/workflows/multi-agent/chat-attempt";
 export { type SprayCheckpointer } from "@/modules/agent/workflows/multi-agent/checkpointer";
 export { sprayCheckRequestSchema, sprayCheckSchema, type SprayCheck, type SprayCheckOutcome } from "@/modules/agent/workflows/spray-check/schemas";
 export { agentToolsContext, createAgentTools, type AgentTools } from "@/modules/agent/tools";
