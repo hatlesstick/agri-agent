@@ -15,6 +15,7 @@ const apiEnvSchema = z.object({
   OPEN_METEO_GEOCODING_URL: httpsUrl,
   OPEN_METEO_FORECAST_URL: httpsUrl,
   AI_MOCK: flag,
+  MULTI_AGENT_SPRAY: flag,
   AI_GATEWAY_API_KEY: z.string().min(1).optional(),
   LANGFUSE_PUBLIC_KEY: z.string().startsWith("pk-lf-").optional(),
   LANGFUSE_SECRET_KEY: z.string().startsWith("sk-lf-").optional(),

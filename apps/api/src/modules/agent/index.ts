@@ -7,6 +7,7 @@ export { SCREEN_REFUSAL, screenInput, type ScreenVerdict } from "@/modules/agent
 export { BASE_INSTRUCTIONS, buildInstructions } from "@/modules/agent/core/instructions";
 export { AGENT_TIMEOUT_MS, CHAT_MODEL, chatModel, FALLBACK_CHAT_MODEL, MAX_AGENT_STEPS, MAX_OUTPUT_TOKENS } from "@/modules/agent/core/model";
 export { runSprayCheck, type SprayCheckInput } from "@/modules/agent/workflows/spray-check/run";
+export { buildSprayGraph, type SprayAgentRunner } from "@/modules/agent/workflows/multi-agent/spray-graph";
 export { sprayCheckRequestSchema, sprayCheckSchema, type SprayCheck, type SprayCheckOutcome } from "@/modules/agent/workflows/spray-check/schemas";
 export { agentToolsContext, createAgentTools, type AgentTools } from "@/modules/agent/tools";
 export { getWeather } from "@/modules/agent/tools/get-weather/tool";
