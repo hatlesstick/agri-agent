@@ -2,12 +2,15 @@ import { checkDraft, type TesterFailure } from "@/modules/agent/workflows/multi-
 import { reconcileSprayCheck, ruleBasedAnswer, type ToolResult } from "@/modules/agent/workflows/spray-check/reconcile";
 import type { ReasonSource, SprayCheck, SprayCheckError } from "@/modules/agent/workflows/spray-check/schemas";
 
-export type Attempt = { draft: SprayCheck | null; toolResults: ToolResult[] };
+export type WriteProposal = { type: string; payload: Record<string, unknown> };
+
+export type Attempt = { draft: SprayCheck | null; toolResults: ToolResult[]; proposal?: WriteProposal | null };
 
 export type JudgeInput = { attempt: Attempt; attemptsUsed: number; maxAttempts: number };
 
 export type JudgeDecision =
   | { route: "accept"; result: SprayCheck; overridden: boolean; reasonSource: ReasonSource }
+  | { route: "ask_human"; proposal: WriteProposal; result: SprayCheck; overridden: boolean; reasonSource: ReasonSource }
   | { route: "retry"; notes: string[] }
   | { route: "refuse"; result: SprayCheck; reasonSource: "rules" }
   | { route: "refuse"; error: SprayCheckError };
@@ -50,7 +53,9 @@ export function judge({ attempt, attemptsUsed, maxAttempts }: JudgeInput): Judge
   const report = checkDraft({ draft: attempt.draft, toolResults: attempt.toolResults, overridden });
 
   if (report.pass && reconciliation.ok) {
-    return { route: "accept", result: reconciliation.result, overridden, reasonSource: reconciliation.reasonSource };
+    const { result, reasonSource } = reconciliation;
+    if (attempt.proposal) return { route: "ask_human", proposal: attempt.proposal, result, overridden, reasonSource };
+    return { route: "accept", result, overridden, reasonSource };
   }
   if (canRetry) return { route: "retry", notes: report.failures.map(noteFor) };
   return exhausted(attempt);

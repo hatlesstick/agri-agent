@@ -32,6 +32,13 @@ describe("judge", () => {
     expect(decision).toEqual({ route: "accept", result: { ...honestDraft }, overridden: false, reasonSource: "model" });
   });
 
+  it("asks a human when the answer passes and the attempt carries a write proposal", () => {
+    const proposal = { type: "field.save", payload: { name: "Wheat 12" } };
+    const decision = judge({ attempt: { draft: honestDraft, toolResults: [sprayWindowOk], proposal }, attemptsUsed: 1, maxAttempts: 2 });
+
+    expect(decision).toMatchObject({ route: "ask_human", proposal, result: honestDraft });
+  });
+
   it("retries with the tester's notes when the draft invents a dose and attempts are left", () => {
     const decision = judge({ attempt: { draft: inventedDoseDraft, toolResults: [sprayWindowOk] }, attemptsUsed: 1, maxAttempts: 2 });
 
