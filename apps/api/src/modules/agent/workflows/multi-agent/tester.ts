@@ -32,7 +32,7 @@ function numericLeaves(value: unknown, into: Set<string>): Set<string> {
   return into;
 }
 
-function textFailures(reason: string, toolResults: ToolResult[]): TesterFailure[] {
+export function checkText(reason: string, toolResults: ToolResult[]): TesterFailure[] {
   const haystack = JSON.stringify(toolResults.map((result) => result.output));
   const leaves = numericLeaves(toolResults.map((result) => result.output), new Set<string>());
   const failures: TesterFailure[] = [];
@@ -61,6 +61,6 @@ export function checkDraft({ draft, toolResults, overridden }: CheckDraftInput):
 
   const failures: TesterFailure[] = [];
   if (overridden) failures.push({ kind: "model_disagreed_with_tool" });
-  failures.push(...textFailures(draft.reason, toolResults));
+  failures.push(...checkText(draft.reason, toolResults));
   return { pass: failures.length === 0, failures };
 }

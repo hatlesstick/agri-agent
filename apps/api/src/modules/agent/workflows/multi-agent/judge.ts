@@ -17,7 +17,7 @@ export type JudgeDecision =
 
 const NO_OUTPUT_NOTE = "The previous attempt produced no valid answer. Answer using the sprayWindow result.";
 
-function noteFor(failure: TesterFailure): string {
+export function noteFor(failure: TesterFailure): string {
   switch (failure.kind) {
     case "spray_window_not_called":
       return "Call sprayWindow before answering.";
