@@ -1,7 +1,23 @@
 import type { AgriChatMessage } from "@agri/shared/contracts";
+import type { AgentStage } from "@agri/shared/contracts";
 import { isToolPart, toolName, type ToolPart } from "@/ui/helpers/tool-parts";
+import type { MessageKey } from "@/ui/i18n/uk";
 
-export type Activity = { icon: string; label: string; step: number };
+export type Activity = { icon: string; label: string; step: number; stage?: AgentStage };
+
+const STAGE_ACTIVITY: Record<AgentStage, { icon: string; label: string }> = {
+  answering: { icon: "💭", label: "Thinking…" },
+  checking: { icon: "🛡️", label: "Checking the answer…" },
+};
+
+const STAGE_LABEL_KEY: Record<AgentStage, MessageKey> = {
+  answering: "chat.stage.answering",
+  checking: "chat.stage.checking",
+};
+
+export function stageLabelKey(stage: AgentStage): MessageKey {
+  return STAGE_LABEL_KEY[stage];
+}
 
 type MessagePart = AgriChatMessage["parts"][number];
 
@@ -18,7 +34,11 @@ function countSteps(parts: MessagePart[]): number {
   return parts.filter((part) => part.type === "step-start").length;
 }
 
-export function currentActivity(message: AgriChatMessage | undefined): Activity {
+export function currentActivity(message: AgriChatMessage | undefined, stage: AgentStage | null = null): Activity {
+  if (stage) {
+    const step = Math.max(1, countSteps(message?.parts ?? []));
+    return { ...STAGE_ACTIVITY[stage], step, stage };
+  }
   if (!message || message.role !== "assistant") return { icon: "💭", label: "Thinking…", step: 1 };
 
   const step = Math.max(1, countSteps(message.parts));

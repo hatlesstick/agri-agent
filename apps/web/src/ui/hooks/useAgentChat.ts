@@ -3,7 +3,7 @@
 import { useChat } from "@ai-sdk/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AgriChatMessage, ConversationMessage } from "@agri/shared/contracts";
+import type { AgentStage, AgriChatMessage, ConversationMessage } from "@agri/shared/contracts";
 import { currentActivity } from "@/ui/helpers/agent-activity";
 import { friendlyChatError } from "@/ui/helpers/chat-errors";
 import { approvalKeys } from "@/ui/queries/approval-queries";
@@ -12,13 +12,18 @@ import { conversationKeys, createConversation, fetchConversationMessages } from 
 
 export function useAgentChat() {
   const [startedAt, setStartedAt] = useState(0);
+  const [stage, setStage] = useState<AgentStage | null>(null);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const conversationRef = useRef<string | null>(null);
   const olderCursorRef = useRef<string | null>(null);
   const loadingOlderRef = useRef(false);
   const [hasOlder, setHasOlder] = useState(false);
   const queryClient = useQueryClient();
-  const { messages, sendMessage, status, stop, error, regenerate, setMessages } = useChat<AgriChatMessage>();
+  const { messages, sendMessage, status, stop, error, regenerate, setMessages } = useChat<AgriChatMessage>({
+    onData: (part) => {
+      if (part.type === "data-agentStatus") setStage(part.data.stage);
+    },
+  });
   const isBusy = status === "submitted" || status === "streaming";
 
   const previousStatus = useRef(status);
@@ -26,6 +31,7 @@ export function useAgentChat() {
     if (previousStatus.current !== "ready" && status === "ready") {
       void queryClient.invalidateQueries({ queryKey: approvalKeys.list });
       void queryClient.invalidateQueries({ queryKey: conversationKeys.list });
+      setStage(null);
     }
     previousStatus.current = status;
   }, [status, queryClient]);
@@ -87,7 +93,7 @@ export function useAgentChat() {
     messages,
     isBusy,
     lastIsComplete: status === "ready" || status === "error",
-    activity: currentActivity(status === "submitted" ? undefined : messages.at(-1)),
+    activity: currentActivity(status === "submitted" ? undefined : messages.at(-1), stage),
     startedAt,
     conversationId,
     errorMessage: error ? friendlyChatError(error.message) : null,

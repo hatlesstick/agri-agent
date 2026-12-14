@@ -73,6 +73,8 @@ export const uk = {
   "chat.conversation": "Розмова",
   "chat.examples": "Наприклад: «Чи можна обприскувати в Lyon завтра?» або «Яке вікно в Berlin сьогодні?»",
   "chat.step": "крок {step} · {seconds} с",
+  "chat.stage.answering": "Думаю…",
+  "chat.stage.checking": "Перевіряю відповідь…",
   "tool.raw": "Сирі дані",
   "tool.decision": "Рішення",
   "tool.rejected": "Відхилено",
