@@ -2,6 +2,7 @@ import type { SprayCheck } from "@/modules/agent";
 import { UNKNOWN_CITY, type WeatherScenario } from "@tests/evals/support/weather-fixtures";
 
 export const SPRAY_CHECK_SUITE = "spray-check evals (structured output)";
+export const SPRAY_CHECK_GRAPH_SUITE = "spray-check graph evals (multi-agent, flag on)";
 
 export type SprayCheckExpected =
   | { ok: true; canSpray: boolean; bestWindow: SprayCheck["bestWindow"]; city?: string }

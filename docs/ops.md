@@ -131,3 +131,13 @@ To set up the uptime monitor: create a free HTTP monitor on `https://api.<domain
 - **Disk full:** `df -h`; `docker system df`; the logs are capped, so look for old images (`docker image prune`) and the backup folder (`backups/`).
 - **Stale deploy lock:** `rm -rf /opt/agri-agent/state/deploy.lock` (only when no deploy runs).
 - **Backup failed:** read `state/backup.log`; the job exits non-zero before any delete, so nothing is lost on failure.
+
+## Multi-agent feature flags (Step 3)
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `MULTI_AGENT_SPRAY` | off | Spray check runs through the LangGraph graph with Postgres checkpoints; off uses the direct agent |
+| `MULTI_AGENT_CHAT` | off | Web chat answers through the chat graph; off uses the direct agent |
+
+Both are read at startup from `API_ENV`. Set them in `apps/api/.env` locally and in the production environment file only after the real-model comparison in `docs/multi-agent-comparison.md`. Checkpoints of flag-on spray requests are not pruned yet (tech debt).
+

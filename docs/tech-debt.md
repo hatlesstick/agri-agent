@@ -19,7 +19,7 @@ Known gaps that are deliberately deferred. Each item says where it is planned to
 | No per-user token budget; only IP rate limits and the global AI Gateway cap | One user can use up the daily budget for everyone | 2.5 (`usage_daily`) |
 | Conversation summary for long chats deferred (only the last N turns are kept) | Very long chats forget early context | Postponed by the developer (2026-11-28), no stage yet |
 | Hybrid search (full text + vector), `docs/reindex` job and reminders deferred | Lower recall on keyword questions; manual re-indexing | 2.4, 2.6, 2.7 |
-| LangGraph checkpoints of spray requests (flag on) are never pruned; only checkpoints of deleted conversations are removed by `/forget` | Table growth in `checkpoints` / `checkpoint_writes` / `checkpoint_blobs` | 3.7 (prune job with the flag default) |
+| LangGraph checkpoints of spray requests (flag on) are never pruned; only checkpoints of deleted conversations are removed by `/forget` | Table growth in `checkpoints` / `checkpoint_writes` / `checkpoint_blobs` | After the developer flips the flag default (prune job) |
 | `POST /spray-check` has no session or user context | Structured checks cannot use saved fields | 2.5 |
 
 ## Production and infrastructure

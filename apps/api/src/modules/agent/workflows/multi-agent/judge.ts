@@ -48,6 +48,8 @@ export function judge({ attempt, attemptsUsed, maxAttempts }: JudgeInput): Judge
     return canRetry ? { route: "retry", notes: [NO_OUTPUT_NOTE] } : exhausted(attempt);
   }
 
+  if (!attempt.toolResults.some((result) => result.toolName === "sprayWindow")) return { route: "refuse", error: "spray_window_not_called" };
+
   const reconciliation = reconcileSprayCheck(attempt.draft, attempt.toolResults);
   const overridden = reconciliation.ok ? reconciliation.overridden : false;
   const report = checkDraft({ draft: attempt.draft, toolResults: attempt.toolResults, overridden });

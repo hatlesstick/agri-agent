@@ -11,7 +11,7 @@ on:
         description: Eval suite
         type: choice
         default: all
-        options: [all, agent, spray-check, rag]
+        options: [all, agent, spray-check, spray-check-graph, rag]
       runs:
         description: Runs per case
         type: number
@@ -68,6 +68,7 @@ jobs:
             all) files="" ;;
             agent) files="tests/evals/suites/agent.eval.ts" ;;
             spray-check) files="tests/evals/suites/spray-check.eval.ts" ;;
+            spray-check-graph) files="tests/evals/suites/spray-check-graph.eval.ts" ;;
             rag) files="tests/evals/suites/rag.eval.ts" ;;
             *) echo "::error::Unknown suite: $EVAL_SUITE"; exit 1 ;;
           esac

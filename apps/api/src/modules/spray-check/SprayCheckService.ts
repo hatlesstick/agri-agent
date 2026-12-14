@@ -1,6 +1,5 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { randomUUID } from "node:crypto";
-import { AGENT_PORTS, buildSprayGraph, createSprayAttemptRunner, runSprayCheck, screenInput, SPRAY_CHECKPOINTER, type AgentPorts, type SprayCheckpointer } from "@/modules/agent";
+import { AGENT_PORTS, runSprayCheck, runSprayCheckThroughGraph, screenInput, SPRAY_CHECKPOINTER, type AgentPorts, type SprayCheckpointer } from "@/modules/agent";
 import { API_ENV } from "@/config/config.tokens";
 import type { ApiEnv } from "@/config/api-env";
 import { CLOCK, type Clock } from "@/common/clock";
@@ -31,11 +30,7 @@ export class SprayCheckService {
     return runSprayCheck({ question, abortSignal, ports: this.ports, now: this.clock() });
   }
 
-  private async checkThroughGraph(question: string, abortSignal: AbortSignal | undefined): Promise<SprayCheckOutcome> {
-    const threadKey = randomUUID();
-    const graph = buildSprayGraph({ runAttempt: createSprayAttemptRunner({ ports: this.ports, abortSignal }), checkpointer: this.checkpointer });
-    const state = await graph.invoke({ question, now: this.clock().toISOString(), threadKey }, { configurable: { thread_id: threadKey } });
-    if (state.outcome === null) throw new Error("spray graph finished without an outcome");
-    return state.outcome;
+  private checkThroughGraph(question: string, abortSignal: AbortSignal | undefined): Promise<SprayCheckOutcome> {
+    return runSprayCheckThroughGraph({ question, now: this.clock(), checkpointer: this.checkpointer, attempt: { ports: this.ports, abortSignal } });
   }
 }
