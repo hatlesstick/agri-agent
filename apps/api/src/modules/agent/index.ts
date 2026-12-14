@@ -1,5 +1,5 @@
 export { createAgriAgent, createSprayCheckAgent, type AgentFactoryOptions, type AgriAgent, type AgriAgentUIMessage } from "@/modules/agent/core/agent";
-export { AGENT_PORTS } from "@/modules/agent/agent.tokens";
+export { AGENT_PORTS, SPRAY_CHECKPOINTER } from "@/modules/agent/agent.tokens";
 export type { AgentApprovalsPort, AgentFieldsPort, AgentPorts } from "@/modules/agent/agent.types";
 export { AgentModule } from "@/modules/agent/AgentModule";
 export { createAgentPorts, type StandaloneAgentPorts } from "@/modules/agent/core/create-agent-ports";
@@ -9,6 +9,7 @@ export { AGENT_TIMEOUT_MS, CHAT_MODEL, chatModel, FALLBACK_CHAT_MODEL, MAX_AGENT
 export { runSprayCheck, type SprayCheckInput } from "@/modules/agent/workflows/spray-check/run";
 export { buildSprayGraph, type AttemptRunner, type AttemptRun } from "@/modules/agent/workflows/multi-agent/spray-graph";
 export { createSprayAttemptRunner, type AttemptRunnerOptions } from "@/modules/agent/workflows/multi-agent/attempt";
+export { type SprayCheckpointer } from "@/modules/agent/workflows/multi-agent/checkpointer";
 export { sprayCheckRequestSchema, sprayCheckSchema, type SprayCheck, type SprayCheckOutcome } from "@/modules/agent/workflows/spray-check/schemas";
 export { agentToolsContext, createAgentTools, type AgentTools } from "@/modules/agent/tools";
 export { getWeather } from "@/modules/agent/tools/get-weather/tool";

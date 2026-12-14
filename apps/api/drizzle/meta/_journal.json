@@ -78,6 +78,13 @@
       "when": 1796642762752,
       "tag": "0010_mcp_oauth_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797250154963,
+      "tag": "0011_langgraph_checkpoints",
+      "breakpoints": true
     }
   ]
 }

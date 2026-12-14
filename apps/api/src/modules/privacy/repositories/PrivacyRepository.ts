@@ -13,6 +13,9 @@ export class PrivacyRepository {
     return this.database.get().transaction(async (tx) => {
       const deletedFields = await tx.delete(fields).where(eq(fields.userId, userId)).returning({ id: fields.id });
       const deletedActions = await tx.delete(pendingActions).where(eq(pendingActions.userId, userId)).returning({ id: pendingActions.id });
+      await tx.execute(sql`delete from checkpoint_writes where thread_id in (select id::text from conversations where user_id = ${userId})`);
+      await tx.execute(sql`delete from checkpoint_blobs where thread_id in (select id::text from conversations where user_id = ${userId})`);
+      await tx.execute(sql`delete from checkpoints where thread_id in (select id::text from conversations where user_id = ${userId})`);
       const deletedConversations = await tx.delete(conversations).where(eq(conversations.userId, userId)).returning({ id: conversations.id });
       await tx.delete(usageDaily).where(eq(usageDaily.userId, userId));
       await tx.update(auditLog).set({ payload: sql`'{}'::jsonb` }).where(eq(auditLog.userId, userId));
