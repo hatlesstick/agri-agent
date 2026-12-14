@@ -58,6 +58,12 @@ describe("judge", () => {
     expect(decision).toEqual({ route: "refuse", error: "spray_window_not_called" });
   });
 
+  it("refuses at once with spray_window_not_called when the model skipped sprayWindow, without a retry", () => {
+    const decision = judge({ attempt: { draft: honestDraft, toolResults: [] }, attemptsUsed: 1, maxAttempts: 2 });
+
+    expect(decision).toEqual({ route: "refuse", error: "spray_window_not_called" });
+  });
+
   it("retries when the model produced no output and attempts are left", () => {
     const decision = judge({ attempt: { draft: null, toolResults: [sprayWindowOk] }, attemptsUsed: 1, maxAttempts: 2 });
 
