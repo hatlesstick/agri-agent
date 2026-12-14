@@ -1,4 +1,4 @@
-import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
+import { Annotation, END, getWriter, START, StateGraph, type LangGraphRunnableConfig } from "@langchain/langgraph";
 import type { ModelMessage } from "ai";
 import { judgeText, type ChatAttempt, type ChatJudgeDecision } from "@/modules/agent/workflows/multi-agent/chat-judge";
 import type { ToolResult } from "@/modules/agent/workflows/spray-check/reconcile";
@@ -37,7 +37,8 @@ type ChatStateType = typeof ChatState.State;
 
 export function buildChatGraph({ runAttempt, maxAttempts = CHAT_MAX_ATTEMPTS }: { runAttempt: ChatAttemptRunner; maxAttempts?: number }) {
   return new StateGraph(ChatState)
-    .addNode("generate", async (state: ChatStateType) => {
+    .addNode("generate", async (state: ChatStateType, config: LangGraphRunnableConfig) => {
+      getWriter(config)?.({ stage: "answering" });
       const run = await runAttempt({ history: state.history, notes: state.notes, now: state.now });
       return {
         attemptsUsed: state.attemptsUsed + 1,
@@ -45,7 +46,8 @@ export function buildChatGraph({ runAttempt, maxAttempts = CHAT_MAX_ATTEMPTS }: 
         trace: run.trace,
       };
     })
-    .addNode("judge", (state: ChatStateType) => {
+    .addNode("judge", (state: ChatStateType, config: LangGraphRunnableConfig) => {
+      getWriter(config)?.({ stage: "checking" });
       const decision = judgeText({ attempt: state.attempt, attemptsUsed: state.attemptsUsed, maxAttempts });
       return {
         decision,

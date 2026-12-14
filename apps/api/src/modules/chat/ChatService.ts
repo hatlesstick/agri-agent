@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import type { ServerResponse } from "node:http";
-import { convertToModelMessages, createAgentUIStream, pipeUIMessageStreamToResponse, type ModelMessage, type UIMessage } from "ai";
+import { convertToModelMessages, createAgentUIStream, createUIMessageStream, pipeUIMessageStreamToResponse, type ModelMessage, type UIMessage } from "ai";
 import { CHAT_LIMITS } from "@agri/shared";
 import { AGENT_PORTS, AGENT_TIMEOUT_MS, buildChatGraph, chatErrorMessage, createAgriAgent, createChatAttemptRunner, SCREEN_REFUSAL, screenInput, type AgentPorts } from "@/modules/agent";
 import { API_ENV } from "@/config/config.tokens";
@@ -78,23 +78,50 @@ export class ChatService {
   }
 
   private async replyThroughGraph({ userId, messages, conversationId, abortSignal, now }: ChatGraphReply, response: ServerResponse): Promise<void> {
-    await withAgentTrace({ channel: "web", userId, sessionId: conversationId ?? undefined }, async () => {
-      const history = await this.graphHistory(userId, messages, conversationId);
-      const graph = buildChatGraph({ runAttempt: createChatAttemptRunner({ ports: this.ports, userId, abortSignal }) });
-      const state = await graph.invoke({ history, now });
-      const answer = state.answer ?? EMPTY_ANSWER_FALLBACK;
-
-      if (conversationId && state.answer !== null) {
-        await this.conversations
-          .recordAssistantMessage(userId, conversationId, [{ type: "text", text: answer }], this.clock())
-          .catch((error: unknown) => this.logger.warn({ userId, error: String(error) }, "chat: graph reply not saved to conversation"));
-      }
-      await this.usage
-        .record(userId, now, { inputTokens: state.trace.inputTokens, outputTokens: state.trace.outputTokens })
-        .catch((error: unknown) => this.logger.warn({ userId, error: String(error) }, "usage: graph reply not recorded"));
-
-      await pipeUIMessageStreamToResponse({ response, stream: refusalStream(answer) });
+    await withAgentTrace({ channel: "web", userId, sessionId: conversationId ?? undefined }, () => {
+      const stream = createUIMessageStream({
+        onError: chatErrorMessage,
+        execute: async ({ writer }) => {
+          writer.write({ type: "start" });
+          writer.write({ type: "start-step" });
+          const answer = await this.runGraph({ userId, messages, conversationId, abortSignal, now }, (status) =>
+            writer.write({ type: "data-agentStatus", data: status, transient: true }),
+          );
+          const id = "graph-answer";
+          writer.write({ type: "text-start", id });
+          writer.write({ type: "text-delta", id, delta: answer });
+          writer.write({ type: "text-end", id });
+          writer.write({ type: "finish-step" });
+          writer.write({ type: "finish" });
+        },
+      });
+      return pipeUIMessageStreamToResponse({ response, stream });
     });
+  }
+
+  private async runGraph(
+    { userId, messages, conversationId, abortSignal, now }: ChatGraphReply,
+    emitStatus: (status: { stage: string }) => void,
+  ): Promise<string> {
+    const history = await this.graphHistory(userId, messages, conversationId);
+    const graph = buildChatGraph({ runAttempt: createChatAttemptRunner({ ports: this.ports, userId, abortSignal }) });
+    let final = null as ChatGraphFinal | null;
+    for await (const [mode, chunk] of await graph.stream({ history, now }, { streamMode: ["custom", "values"] })) {
+      if (mode === "custom") emitStatus(chunk as { stage: string });
+      else final = chunk as unknown as ChatGraphFinal;
+    }
+    if (final === null) throw new Error("chat graph finished without state");
+
+    const answer = final.answer ?? EMPTY_ANSWER_FALLBACK;
+    if (conversationId && final.answer !== null) {
+      await this.conversations
+        .recordAssistantMessage(userId, conversationId, [{ type: "text", text: answer }], this.clock())
+        .catch((error: unknown) => this.logger.warn({ userId, error: String(error) }, "chat: graph reply not saved to conversation"));
+    }
+    await this.usage
+      .record(userId, now, { inputTokens: final.trace.inputTokens, outputTokens: final.trace.outputTokens })
+      .catch((error: unknown) => this.logger.warn({ userId, error: String(error) }, "usage: graph reply not recorded"));
+    return answer;
   }
 
   private async graphHistory(userId: string, messages: UIMessage[], conversationId: string | null): Promise<ModelMessage[]> {
@@ -106,5 +133,7 @@ export class ChatService {
     return convertToModelMessages(dropBlockedHistory(messages, isBlocked));
   }
 }
+
+type ChatGraphFinal = { answer: string | null; trace: { inputTokens: number; outputTokens: number } };
 
 type ChatGraphReply = { userId: string; messages: UIMessage[]; conversationId: string | null; abortSignal?: AbortSignal; now: Date };
