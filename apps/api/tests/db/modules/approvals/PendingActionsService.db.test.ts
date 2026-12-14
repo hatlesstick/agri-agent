@@ -41,6 +41,13 @@ describe("PendingActionsService", () => {
     return service.propose({ userId: alice, channel: "web", type: "field.save", payload: { name: "Wheat" }, expiresAt: EXPIRES, idempotencyKey: key });
   }
 
+  it("stores the graph thread as the run id and reads it back for the owner only", async () => {
+    const action = await service.propose({ userId: alice, channel: "web", type: "field.save", payload: { name: "Wheat" }, expiresAt: EXPIRES, idempotencyKey: "run-1", runId: "thread-run-1" });
+    expect(action.runId).toBe("thread-run-1");
+    expect((await service.get(alice, action.id))?.runId).toBe("thread-run-1");
+    expect(await service.get(bob, action.id)).toBeNull();
+  });
+
   it("proposes a pending action that does not run anything", async () => {
     const action = await proposeSave();
     expect(action.status).toBe("awaiting_confirmation");

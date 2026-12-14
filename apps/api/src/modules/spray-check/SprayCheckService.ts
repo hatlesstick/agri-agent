@@ -34,7 +34,7 @@ export class SprayCheckService {
   private async checkThroughGraph(question: string, abortSignal: AbortSignal | undefined): Promise<SprayCheckOutcome> {
     const threadKey = randomUUID();
     const graph = buildSprayGraph({ runAttempt: createSprayAttemptRunner({ ports: this.ports, abortSignal }), checkpointer: this.checkpointer });
-    const state = await graph.invoke({ question, now: this.clock(), threadKey }, { configurable: { thread_id: threadKey } });
+    const state = await graph.invoke({ question, now: this.clock().toISOString(), threadKey }, { configurable: { thread_id: threadKey } });
     if (state.outcome === null) throw new Error("spray graph finished without an outcome");
     return state.outcome;
   }

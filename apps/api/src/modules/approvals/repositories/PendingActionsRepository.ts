@@ -7,7 +7,7 @@ import type { Decision, PendingActionRecord, ProposeInput } from "@/modules/appr
 type Row = typeof pendingActions.$inferSelect;
 
 function toRecord(row: Row): PendingActionRecord {
-  return { id: row.id, userId: row.userId, type: row.type, payload: row.payload as Record<string, unknown>, status: row.status, expiresAt: row.expiresAt };
+  return { id: row.id, userId: row.userId, type: row.type, payload: row.payload as Record<string, unknown>, status: row.status, expiresAt: row.expiresAt, runId: row.runId };
 }
 
 @Injectable()
@@ -18,7 +18,7 @@ export class PendingActionsRepository {
     const [inserted] = await this.database
       .get()
       .insert(pendingActions)
-      .values({ userId, channel: input.channel, type: input.type, payload: input.payload, expiresAt: input.expiresAt, idempotencyKey: input.idempotencyKey })
+      .values({ userId, channel: input.channel, type: input.type, payload: input.payload, expiresAt: input.expiresAt, idempotencyKey: input.idempotencyKey, runId: input.runId ?? null })
       .onConflictDoNothing({ target: [pendingActions.userId, pendingActions.idempotencyKey] })
       .returning();
     if (inserted) return toRecord(inserted);

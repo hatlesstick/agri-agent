@@ -25,7 +25,7 @@ function addTrace(current: SprayCheckTrace, next: SprayCheckTrace): SprayCheckTr
 
 const SprayState = Annotation.Root({
   question: Annotation<string>(),
-  now: Annotation<Date>(),
+  now: Annotation<string>(),
   attemptsUsed: Annotation<number>({ reducer: (_, next) => next, default: () => 0 }),
   attempt: Annotation<Attempt>({ reducer: (_, next) => next, default: () => ({ draft: null, toolResults: [] }) }),
   notes: Annotation<string[]>({ reducer: (_, next) => next, default: () => [] }),
@@ -63,7 +63,7 @@ export type BuildSprayGraphInput = {
 export function buildSprayGraph({ runAttempt, maxAttempts = MAX_ATTEMPTS, approvals, userId = "", channel = "web", approvalTtlMs = 15 * 60_000, checkpointer }: BuildSprayGraphInput) {
   return new StateGraph(SprayState)
     .addNode("generate", async (state: SprayStateType) => {
-      const run = await runAttempt({ question: state.question, notes: state.notes, now: state.now });
+      const run = await runAttempt({ question: state.question, notes: state.notes, now: new Date(state.now) });
       return {
         attemptsUsed: state.attemptsUsed + 1,
         attempt: { draft: run.draft, toolResults: run.toolResults, proposal: run.proposal ?? null },
@@ -89,7 +89,8 @@ export function buildSprayGraph({ runAttempt, maxAttempts = MAX_ATTEMPTS, approv
         channel,
         type: proposal.type,
         payload: proposal.payload,
-        expiresAt: new Date(state.now.getTime() + approvalTtlMs),
+        expiresAt: new Date(new Date(state.now).getTime() + approvalTtlMs),
+        runId: state.threadKey,
         idempotencyKey: `${state.threadKey}:${state.attemptsUsed}`,
       });
       return { actionId: action.id, trail: ["propose"] };
