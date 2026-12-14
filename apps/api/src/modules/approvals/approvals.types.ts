@@ -7,6 +7,7 @@ export type PendingActionRecord = {
   payload: Record<string, unknown>;
   status: string;
   expiresAt: Date;
+  runId?: string | null;
 };
 
 export type ProposeInput = {
@@ -16,6 +17,7 @@ export type ProposeInput = {
   payload: Record<string, unknown>;
   expiresAt: Date;
   idempotencyKey: string;
+  runId?: string | null;
 };
 
 export type Decision = "confirmed" | "rejected";

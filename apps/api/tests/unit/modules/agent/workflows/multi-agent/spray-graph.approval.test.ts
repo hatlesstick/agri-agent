@@ -37,7 +37,7 @@ function setup() {
   return { graph, propose, config };
 }
 
-const input = { question: "Save Wheat 12 and spray it tomorrow?", now: new Date("2026-12-14T06:00:00Z"), threadKey: "thread-approval" };
+const input = { question: "Save Wheat 12 and spray it tomorrow?", now: "2026-12-14T06:00:00.000Z", threadKey: "thread-approval" };
 
 describe("spray graph approval", () => {
   it("proposes the write once and pauses before anything is executed", async () => {
@@ -46,7 +46,16 @@ describe("spray graph approval", () => {
     await graph.invoke(input, config);
 
     expect(propose).toHaveBeenCalledTimes(1);
-    expect(propose).toHaveBeenCalledWith(expect.objectContaining({ userId: "user-1", channel: "web", type: "field.save", payload: proposal.payload }));
+    expect(propose).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: "user-1",
+        channel: "web",
+        type: "field.save",
+        payload: proposal.payload,
+        runId: "thread-approval",
+        expiresAt: new Date("2026-12-14T06:15:00.000Z"),
+      }),
+    );
     expect((await graph.getState(config)).next).toEqual(["await_approval"]);
   });
 

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { ACTION_DECIDED, ACTION_GRACE_MS, type InngestClient } from "@/common/inngest";
 import { createActionLifecycle } from "@/modules/jobs/functions/action-lifecycle";
+import { createActionResume } from "@/modules/jobs/functions/action-resume";
 import { createSweepExpired } from "@/modules/jobs/functions/sweep-expired";
 
 type Built = { config: { id: string; triggers: Array<Record<string, unknown>> }; handler: (context: unknown) => Promise<unknown> };
@@ -66,5 +67,40 @@ describe("sweep expired", () => {
     const tools = step(null);
     expect(await fn.handler({ step: tools })).toEqual({ expired: 3 });
     expect(tools.run).toHaveBeenCalledWith("expire-due", expect.any(Function));
+  });
+});
+
+describe("action resume", () => {
+  it("resumes the spray thread of a confirmed action with the confirmed answer", async () => {
+    const actions = { get: vi.fn(async () => ({ runId: "thread-1", status: "executed" }) as never) };
+    const resume = vi.fn(async () => ({ resumed: true }));
+    const fn = createActionResume(fakeClient(), { actions, resume }) as unknown as Built;
+    expect(fn.config.triggers).toEqual([{ event: ACTION_DECIDED }]);
+    const tools = step(null);
+    expect(await fn.handler({ event: { data: { userId: USER, actionId: ACTION } }, step: tools })).toEqual({ outcome: "resumed" });
+    expect(resume).toHaveBeenCalledWith({ threadId: "thread-1", answer: "confirmed" });
+  });
+
+  it("resumes with the rejected answer when the action was rejected", async () => {
+    const actions = { get: vi.fn(async () => ({ runId: "thread-2", status: "rejected" }) as never) };
+    const resume = vi.fn(async () => ({ resumed: true }));
+    const fn = createActionResume(fakeClient(), { actions, resume }) as unknown as Built;
+    await fn.handler({ event: { data: { userId: USER, actionId: ACTION } }, step: step(null) });
+    expect(resume).toHaveBeenCalledWith({ threadId: "thread-2", answer: "rejected" });
+  });
+
+  it("skips actions that were not proposed by a graph run", async () => {
+    const actions = { get: vi.fn(async () => ({ runId: null, status: "confirmed" }) as never) };
+    const resume = vi.fn(async () => ({ resumed: true }));
+    const fn = createActionResume(fakeClient(), { actions, resume }) as unknown as Built;
+    expect(await fn.handler({ event: { data: { userId: USER, actionId: ACTION } }, step: step(null) })).toEqual({ outcome: "no-thread" });
+    expect(resume).not.toHaveBeenCalled();
+  });
+
+  it("reports already-resumed when the thread was resumed before", async () => {
+    const actions = { get: vi.fn(async () => ({ runId: "thread-3", status: "executed" }) as never) };
+    const resume = vi.fn(async () => ({ resumed: false }));
+    const fn = createActionResume(fakeClient(), { actions, resume }) as unknown as Built;
+    expect(await fn.handler({ event: { data: { userId: USER, actionId: ACTION } }, step: step(null) })).toEqual({ outcome: "already-resumed" });
   });
 });

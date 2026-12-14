@@ -29,7 +29,7 @@ function attemptRun(draft: SprayCheck | null): AttemptRun {
   return { draft, toolResults: [sprayWindowOk], trace: { steps: 1, inputTokens: 10, outputTokens: 5, toolCalls: [] } };
 }
 
-const input = { question: "Can I spray in Lyon tomorrow?", now: new Date("2026-12-14T06:00:00Z") };
+const input = { question: "Can I spray in Lyon tomorrow?", now: "2026-12-14T06:00:00.000Z" };
 
 describe("spray graph", () => {
   it("retries once with the tester's notes and accepts the corrected draft", async () => {

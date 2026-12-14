@@ -1,4 +1,5 @@
-import { isStepCount, Output, ToolLoopAgent, type InferAgentUIMessage, type LanguageModel } from "ai";
+import { isStepCount, Output, ToolLoopAgent, type InferAgentUIMessage, type LanguageModel, type UIMessage } from "ai";
+import type { AgriChatData } from "@agri/shared/contracts";
 import { z } from "zod";
 import { buildInstructions, STRUCTURED_OUTPUT_INSTRUCTIONS } from "@/modules/agent/core/instructions";
 import { chatModel, MAX_AGENT_STEPS, MAX_OUTPUT_TOKENS } from "@/modules/agent/core/model";
@@ -64,4 +65,6 @@ export function createSprayCheckAgent({
 }
 
 export type AgriAgent = ReturnType<typeof createAgriAgent>;
-export type AgriAgentUIMessage = InferAgentUIMessage<AgriAgent>;
+type AgentUITools = InferAgentUIMessage<AgriAgent> extends UIMessage<unknown, never, infer TOOLS> ? TOOLS : never;
+
+export type AgriAgentUIMessage = UIMessage<unknown, AgriChatData, AgentUITools>;
