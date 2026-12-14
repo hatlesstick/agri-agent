@@ -23,5 +23,7 @@ describe("POST /chat with MULTI_AGENT_CHAT", () => {
     expect(response.headers["content-type"]).toMatch(/^text\/event-stream/);
     expect(response.text).toContain('"type":"text-delta"');
     expect(response.text).not.toContain('"toolName"');
+    expect(response.text).toContain('"type":"data-agentStatus"');
+    expect(response.text).toContain('"stage":"answering"');
   });
 });
