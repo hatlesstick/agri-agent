@@ -19,7 +19,7 @@ vi.mock("@/modules/agent/workflows/spray-check/run", () => ({ runSprayCheck }));
 
 function serviceWith(multiAgentSpray: boolean) {
   const env = { MULTI_AGENT_SPRAY: multiAgentSpray } as ApiEnv;
-  return new SprayCheckService({} as never, () => new Date("2026-12-14T06:00:00Z"), env);
+  return new SprayCheckService({} as never, () => new Date("2026-12-14T06:00:00Z"), env, {} as never);
 }
 
 describe("SprayCheckService with MULTI_AGENT_SPRAY", () => {

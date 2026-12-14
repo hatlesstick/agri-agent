@@ -1,14 +1,16 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemorySaver } from "@langchain/langgraph";
 import { CLOCK } from "@/common/clock";
+import { SPRAY_CHECKPOINTER } from "@/modules/agent";
 import { testApp } from "@tests/support/create-test-app";
 import { FIXTURE_NOW, stubOpenMeteo } from "@tests/support/open-meteo-stub";
 
 const question = { question: "Can I spray in Lyon tomorrow?" };
 
 async function ask(env: Record<string, string>) {
-  const app: NestExpressApplication = await testApp([{ token: CLOCK, useValue: () => FIXTURE_NOW }], env);
+  const app: NestExpressApplication = await testApp([{ token: CLOCK, useValue: () => FIXTURE_NOW }, { token: SPRAY_CHECKPOINTER, useValue: new MemorySaver() }], env);
   try {
     return await request(app.getHttpServer()).post("/spray-check").send(question);
   } finally {
