@@ -7,6 +7,7 @@ const sprayWindowOk: ToolResult = {
   toolName: "sprayWindow",
   output: {
     city: "Lyon",
+    date: "2026-12-15",
     timezone: "Europe/Paris",
     canSpray: true,
     bestWindow: { from: "2026-12-15T06:00", to: "2026-12-15T09:00", hours: 3 },

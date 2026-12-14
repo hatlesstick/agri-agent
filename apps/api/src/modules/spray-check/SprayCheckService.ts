@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { AGENT_PORTS, buildSprayGraph, runSprayCheck, screenInput, type AgentPorts } from "@/modules/agent";
+import { AGENT_PORTS, buildSprayGraph, createSprayAttemptRunner, runSprayCheck, screenInput, type AgentPorts } from "@/modules/agent";
 import { API_ENV } from "@/config/config.tokens";
 import type { ApiEnv } from "@/config/api-env";
 import { CLOCK, type Clock } from "@/common/clock";
@@ -30,7 +30,7 @@ export class SprayCheckService {
   }
 
   private async checkThroughGraph(question: string, abortSignal: AbortSignal | undefined): Promise<SprayCheckOutcome> {
-    const graph = buildSprayGraph({ runAgent: ({ question: text, now }) => runSprayCheck({ question: text, abortSignal, ports: this.ports, now }) });
+    const graph = buildSprayGraph({ runAttempt: createSprayAttemptRunner({ ports: this.ports, abortSignal }) });
     const state = await graph.invoke({ question, now: this.clock() });
     if (state.outcome === null) throw new Error("spray graph finished without an outcome");
     return state.outcome;
