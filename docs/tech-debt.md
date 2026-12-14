@@ -45,6 +45,7 @@ Known gaps that are deliberately deferred. Each item says where it is planned to
 | `/forget` must scrub audit payloads and decide `usage_daily` retention | Personal data kept after deletion | 2.5 |
 | JSON RAG index and home-made chunker | Two RAG paths to maintain | 2.4 |
 | `area_ha` rounded to 2 decimals | Precision loss for small plots | E2 (PostGIS area) |
+| LangGraph state is JSON-serialized in checkpoints: after `Command({ resume })` a `Date` field (`now` in the spray graph) comes back as an ISO string while its TypeScript type still says `Date` (verified on `@langchain/langgraph@1.8.0`, 2026-12-14). Today only `await_approval` runs after a resume and it does not read `now` | A node added after the approval (for example an expiry check) that calls `state.now.getTime()` crashes at runtime; `tsc` does not catch it | 3.6d (store time as an ISO string or epoch ms in state, or read it from `Clock`; test a post-resume node that reads `now`) |
 | CLI keys can only be revoked all together (no per-key revoke, since keys are stored hashed and cannot be listed); no revoke of a single key from the UI | A key that leaks cannot be withdrawn alone; all scripts must be re-keyed at once | before any second user |
 
 ## Web, CI and tooling
