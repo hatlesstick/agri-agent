@@ -7,6 +7,7 @@ import { RateLimitModule } from "@/common/rate-limit";
 import { ConfigModule, type ApiEnv } from "@/config";
 import { DatabaseModule } from "@/database";
 import { ChatModule } from "@/modules/chat";
+import { AlertsModule } from "@/modules/alerts";
 import { FieldsModule } from "@/modules/fields";
 import { ApprovalsModule } from "@/modules/approvals";
 import { PrivacyModule } from "@/modules/privacy";
@@ -22,7 +23,7 @@ export class AppModule {
   static register(env: ApiEnv): DynamicModule {
     return {
       module: AppModule,
-      imports: [ConfigModule.forRoot(env), LoggerModule.forRoot({ pinoHttp: pinoHttpOptions(env) }), DatabaseModule, ClockModule, RateLimitModule, HttpModule, CacheModule, ObservabilityModule, IdentityModule, FieldsModule, ApprovalsModule, PrivacyModule, ConversationsModule, JobsModule, ChatModule, SprayCheckModule, McpModule],
+      imports: [ConfigModule.forRoot(env), LoggerModule.forRoot({ pinoHttp: pinoHttpOptions(env) }), DatabaseModule, ClockModule, RateLimitModule, HttpModule, CacheModule, ObservabilityModule, IdentityModule, FieldsModule, AlertsModule, ApprovalsModule, PrivacyModule, ConversationsModule, JobsModule, ChatModule, SprayCheckModule, McpModule],
     };
   }
 }
