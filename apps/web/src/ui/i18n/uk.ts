@@ -160,6 +160,22 @@ export const uk = {
   "mcp.guide.trouble.signin": "Сесія завершилась або вхід не вдався: увійдіть на сайті і повторіть підключення.",
   "mcp.guide.trouble.fields": "Поля не видно: ви увійшли іншим акаунтом.",
   "mcp.guide.trouble.anon": "Анонімна сесія не підходить: потрібен вхід через GitHub або Google.",
+  "alerts.title": "Ранкові сповіщення",
+  "alerts.enable": "Надсилати вікно обприскування щоранку",
+  "alerts.sendAt": "Час надсилання",
+  "alerts.timezone": "Часовий пояс",
+  "alerts.quiet": "Тихі години",
+  "alerts.quietFrom": "з",
+  "alerts.quietTo": "до",
+  "alerts.channels": "Куди надсилати",
+  "alerts.channel.web": "У застосунку",
+  "alerts.channel.telegram": "Telegram",
+  "alerts.telegramHint": "потрібен прив'язаний Telegram",
+  "alerts.noChannel": "Оберіть хоча б один канал",
+  "alerts.save": "Зберегти",
+  "alerts.saved": "Збережено",
+  "alerts.loading": "Завантаження налаштувань…",
+  "alerts.error": "Не вдалося зберегти налаштування. Перевірте їх і спробуйте ще раз.",
 } as const;
 
 export type MessageKey = keyof typeof uk;

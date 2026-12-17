@@ -4,6 +4,7 @@ import type React from "react";
 import { useAccount } from "@/ui/hooks/useAccount";
 import { useForgetMyData } from "@/ui/hooks/useForgetMyData";
 import { useMcpConnections } from "@/ui/hooks/useMcpConnections";
+import { AlertSettings } from "@/ui/organisms/AlertSettings";
 import { ForgetMyData } from "@/ui/organisms/ForgetMyData";
 import { useLocale, useT } from "@/ui/hooks/useT";
 import { AccountMenu } from "@/ui/molecules/AccountMenu";
@@ -39,6 +40,7 @@ export const AccountPanel: React.FC = () => {
             <LocaleSwitch />
           </div>
           {account.me?.signedIn ? <TelegramLink /> : null}
+          {account.me?.signedIn ? <AlertSettings /> : null}
           {account.me?.signedIn ? (
             <McpConnections
               data={connections.data}
