@@ -1,3 +1,4 @@
+export * from "@/contracts/alerts";
 export * from "@/contracts/approvals";
 export * from "@/contracts/auth";
 export * from "@/contracts/chat";

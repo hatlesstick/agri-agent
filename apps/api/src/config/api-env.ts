@@ -7,6 +7,17 @@ const flag = z
   .optional()
   .transform((value) => value === "1");
 
+const uuidList = z
+  .string()
+  .optional()
+  .transform((value) =>
+    (value ?? "")
+      .split(",")
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0),
+  )
+  .pipe(z.array(z.uuid()));
+
 const apiEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   PORT: z.coerce.number().int().min(1).max(65_535).default(4000),
@@ -17,6 +28,8 @@ const apiEnvSchema = z.object({
   AI_MOCK: flag,
   MULTI_AGENT_SPRAY: flag,
   MULTI_AGENT_CHAT: flag,
+  ALERTS_ENABLED: flag,
+  ALERTS_REHEARSAL_USER_IDS: uuidList,
   AI_GATEWAY_API_KEY: z.string().min(1).optional(),
   LANGFUSE_PUBLIC_KEY: z.string().startsWith("pk-lf-").optional(),
   LANGFUSE_SECRET_KEY: z.string().startsWith("sk-lf-").optional(),

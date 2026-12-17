@@ -85,6 +85,13 @@
       "when": 1797250154963,
       "tag": "0011_langgraph_checkpoints",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797520663048,
+      "tag": "0012_alert_settings",
+      "breakpoints": true
     }
   ]
 }
