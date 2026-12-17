@@ -1,0 +1,2 @@
+export const ALERT_CHANNEL_SENDERS = Symbol("ALERT_CHANNEL_SENDERS");
+export const ALERT_FUNCTIONS = Symbol("ALERT_FUNCTIONS");

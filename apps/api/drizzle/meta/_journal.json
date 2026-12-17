@@ -92,6 +92,13 @@
       "when": 1797520663048,
       "tag": "0012_alert_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797521443983,
+      "tag": "0013_lean_grandmaster",
+      "breakpoints": true
     }
   ]
 }

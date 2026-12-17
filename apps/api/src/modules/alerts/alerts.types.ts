@@ -12,3 +12,15 @@ export type BuildMorningAlertInput = {
 };
 
 export type BuiltMorningAlert = { text: string; omittedFields: number };
+
+export type AlertChannel = "web" | "telegram";
+
+export type AlertRowStatus = "pending" | "sending" | "sent" | "failed" | "unknown" | "skipped";
+
+export type SendOutcome = "sent" | "failed" | "uncertain";
+
+export type AlertChannelSender = {
+  send(input: { userId: string; channel: AlertChannel; text: string }): Promise<SendOutcome>;
+};
+
+export type AlertChannelSenders = Partial<Record<AlertChannel, AlertChannelSender>>;

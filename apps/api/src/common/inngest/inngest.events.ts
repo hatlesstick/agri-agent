@@ -5,3 +5,4 @@ export const TELEGRAM_MESSAGE = "telegram/message.received";
 export const TELEGRAM_CALLBACK = "telegram/callback.received";
 
 export const ACTION_GRACE_MS = 5 * 60 * 1000;
+export const ALERT_DUE = "alert/due";

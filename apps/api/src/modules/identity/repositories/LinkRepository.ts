@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { and, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import { DATABASE, type DatabaseHandle } from "@/database";
-import { alertSettings, conversations, fields, identities, linkCodes, pendingActions, auditLog, usageDaily } from "@/database/schema";
+import { alertSettings, alerts, conversations, fields, identities, linkCodes, pendingActions, auditLog, usageDaily } from "@/database/schema";
 
 export type RedeemOutcome = "linked" | "same_user" | "invalid" | "not_mergeable";
 
@@ -68,6 +68,10 @@ async function mergeUser(tx: Tx, from: string, to: string, now: Date): Promise<v
     select ${to}, enabled, send_at, timezone, quiet_from, quiet_to, channels, locale, created_at, updated_at from alert_settings where user_id = ${from}
     on conflict (user_id) do nothing`);
   await tx.delete(alertSettings).where(eq(alertSettings.userId, from));
+  await tx.execute(sql`insert into alerts (id, user_id, local_date, channel, status, content, sent_at, read_at, created_at, updated_at)
+    select gen_random_uuid(), ${to}, local_date, channel, status, content, sent_at, read_at, created_at, updated_at from alerts where user_id = ${from}
+    on conflict (user_id, local_date, channel) do nothing`);
+  await tx.delete(alerts).where(eq(alerts.userId, from));
   await tx.update(identities).set({ userId: to }).where(and(eq(identities.userId, from), eq(identities.provider, "telegram")));
   await tx.delete(linkCodes).where(eq(linkCodes.userId, from));
 }
