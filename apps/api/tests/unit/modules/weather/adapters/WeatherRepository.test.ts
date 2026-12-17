@@ -170,6 +170,21 @@ describe("getForecast", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("sets fetchedAt on a fresh forecast and returns the same time from the cache", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-17T05:12:00Z"));
+    stubFetch();
+    const first = await weatherRepository.getForecast("Lyon");
+    vi.setSystemTime(new Date("2026-12-17T05:17:00Z"));
+    const second = await weatherRepository.getForecast("Lyon");
+    vi.useRealTimers();
+
+    expect(isWeatherError(first)).toBe(false);
+    expect(isWeatherError(second)).toBe(false);
+    expect((first as Forecast).fetchedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+    expect((second as Forecast).fetchedAt).toBe((first as Forecast).fetchedAt);
+  });
+
   it("two fields at the same coordinates each get their own name from the shared cache", async () => {
     stubFetch();
     const first = asForecast(await weatherRepository.getForecastAt({ name: "Alice's wheat", latitude: 45.76, longitude: 4.84 }));

@@ -78,6 +78,7 @@ export class OpenMeteoClient {
       latitude: location.latitude,
       longitude: location.longitude,
       timezone,
+      fetchedAt: new Date().toISOString(),
       hourly: points,
     };
   }
