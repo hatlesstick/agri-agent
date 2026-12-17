@@ -2,9 +2,11 @@
 
 import type React from "react";
 import { useAccount } from "@/ui/hooks/useAccount";
+import { useAlertList } from "@/ui/hooks/useAlertList";
 import { useForgetMyData } from "@/ui/hooks/useForgetMyData";
 import { useMcpConnections } from "@/ui/hooks/useMcpConnections";
 import { AlertSettings } from "@/ui/organisms/AlertSettings";
+import { AlertsList } from "@/ui/organisms/AlertsList";
 import { ForgetMyData } from "@/ui/organisms/ForgetMyData";
 import { useLocale, useT } from "@/ui/hooks/useT";
 import { AccountMenu } from "@/ui/molecules/AccountMenu";
@@ -19,6 +21,8 @@ export const AccountPanel: React.FC = () => {
   const t = useT();
   const [locale] = useLocale();
   const connections = useMcpConnections(Boolean(account.me?.signedIn && account.menuOpen));
+  const alertList = useAlertList(Boolean(account.me?.signedIn));
+  const showAlerts = Boolean(account.me?.signedIn) && !alertList.hidden && alertList.list !== null;
   return (
     <AccountMenu
       me={account.me}
@@ -29,6 +33,12 @@ export const AccountPanel: React.FC = () => {
       menuOpen={account.menuOpen}
       onToggle={account.toggleMenu}
       onSignOut={() => void account.signOut()}
+      unread={showAlerts ? alertList.unread : 0}
+      alerts={
+        showAlerts && alertList.list ? (
+          <AlertsList alerts={alertList.list.alerts} unread={alertList.unread} marking={alertList.marking} onMarkRead={alertList.markRead} />
+        ) : undefined
+      }
       settings={
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">

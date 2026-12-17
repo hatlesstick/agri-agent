@@ -26,39 +26,39 @@ function identities(providers: string[] = []): IdentitiesPort {
 describe("AlertsService", () => {
   it("allows the flag holder and rehearsal users only", () => {
     const { fake } = repository();
-    expect(new AlertsService(env({ ALERTS_ENABLED: true }), fake, identities(), () => NOW).canUse(USER)).toBe(true);
-    expect(new AlertsService(env({ ALERTS_REHEARSAL_USER_IDS: [USER] }), fake, identities(), () => NOW).canUse(USER)).toBe(true);
-    expect(new AlertsService(env(), fake, identities(), () => NOW).canUse(USER)).toBe(false);
+    expect(new AlertsService(env({ ALERTS_ENABLED: true }), fake, identities(), () => NOW, {} as never).canUse(USER)).toBe(true);
+    expect(new AlertsService(env({ ALERTS_REHEARSAL_USER_IDS: [USER] }), fake, identities(), () => NOW, {} as never).canUse(USER)).toBe(true);
+    expect(new AlertsService(env(), fake, identities(), () => NOW, {} as never).canUse(USER)).toBe(false);
   });
 
   it("returns defaults with web only and off when nothing is stored", async () => {
     const { fake } = repository(null);
-    const settings = await new AlertsService(env(), fake, identities(), () => NOW).get(USER);
+    const settings = await new AlertsService(env(), fake, identities(), () => NOW, {} as never).get(USER);
     expect(settings).toEqual({ enabled: false, sendAt: "07:00", timezone: "Europe/Kyiv", quietFrom: null, quietTo: null, channels: ["web"], locale: "uk" });
   });
 
   it("strips updatedAt from a stored setting", async () => {
     const { fake } = repository({ ...SETTINGS, updatedAt: NOW });
-    expect(await new AlertsService(env(), fake, identities(), () => NOW).get(USER)).toEqual(SETTINGS);
+    expect(await new AlertsService(env(), fake, identities(), () => NOW, {} as never).get(USER)).toEqual(SETTINGS);
   });
 
   it("refuses an unknown time zone without saving", async () => {
     const { fake, save } = repository();
-    const result = await new AlertsService(env(), fake, identities(), () => NOW).save(USER, { ...SETTINGS, timezone: "Mars/Olympus" });
+    const result = await new AlertsService(env(), fake, identities(), () => NOW, {} as never).save(USER, { ...SETTINGS, timezone: "Mars/Olympus" });
     expect(result).toEqual({ ok: false, error: "invalid_timezone" });
     expect(save).not.toHaveBeenCalled();
   });
 
   it("refuses the telegram channel without a linked Telegram identity", async () => {
     const { fake, save } = repository();
-    const result = await new AlertsService(env(), fake, identities(["web"]), () => NOW).save(USER, { ...SETTINGS, channels: ["telegram"] });
+    const result = await new AlertsService(env(), fake, identities(["web"]), () => NOW, {} as never).save(USER, { ...SETTINGS, channels: ["telegram"] });
     expect(result).toEqual({ ok: false, error: "telegram_not_linked" });
     expect(save).not.toHaveBeenCalled();
   });
 
   it("saves with the clock time and returns the settings", async () => {
     const { fake, save } = repository();
-    const result = await new AlertsService(env(), fake, identities(["telegram"]), () => NOW).save(USER, { ...SETTINGS, channels: ["telegram"] });
+    const result = await new AlertsService(env(), fake, identities(["telegram"]), () => NOW, {} as never).save(USER, { ...SETTINGS, channels: ["telegram"] });
     expect(result).toEqual({ ok: true, settings: { ...SETTINGS, channels: ["telegram"] } });
     expect(save).toHaveBeenCalledWith(USER, { ...SETTINGS, channels: ["telegram"] }, NOW);
   });

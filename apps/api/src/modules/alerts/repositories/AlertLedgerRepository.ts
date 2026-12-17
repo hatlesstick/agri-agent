@@ -1,9 +1,10 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { Inject, Injectable } from "@nestjs/common";
 import { DATABASE, type DatabaseHandle } from "@/database";
 import { alertSettings, alerts } from "@/database/schema";
 import { toStoredSettings, type StoredAlertSettings } from "@/modules/alerts/repositories/AlertSettingsRepository";
 import type { AlertChannel, AlertRowStatus, SendOutcome } from "@/modules/alerts/alerts.types";
+import type { AlertItem } from "@agri/shared/contracts";
 
 export type LedgerRow = { id: string; channel: AlertChannel; status: AlertRowStatus };
 
@@ -82,6 +83,51 @@ export class AlertLedgerRepository {
       .update(alerts)
       .set({ status, sentAt: status === "sent" ? now : null, updatedAt: now })
       .where(and(eq(alerts.id, rowId), eq(alerts.userId, userId)));
+  }
+
+  async listSent(userId: string, limit: number): Promise<AlertItem[]> {
+    const rows = await this.database
+      .get()
+      .select()
+      .from(alerts)
+      .where(and(eq(alerts.userId, userId), eq(alerts.status, "sent"), isNotNull(alerts.content), isNotNull(alerts.sentAt)))
+      .orderBy(desc(alerts.localDate), desc(alerts.sentAt))
+      .limit(limit);
+    return rows.map((row) => ({
+      id: row.id,
+      localDate: row.localDate,
+      channel: row.channel as AlertChannel,
+      content: row.content ?? "",
+      sentAt: (row.sentAt ?? row.createdAt).toISOString(),
+      readAt: row.readAt?.toISOString() ?? null,
+    }));
+  }
+
+  async countUnread(userId: string): Promise<number> {
+    const [row] = await this.database
+      .get()
+      .select({ count: sql<number>`count(*)::int` })
+      .from(alerts)
+      .where(and(eq(alerts.userId, userId), eq(alerts.status, "sent"), isNull(alerts.readAt)));
+    return row.count;
+  }
+
+  async markRead(userId: string, rowId: string, now: Date): Promise<AlertItem | null> {
+    const [row] = await this.database
+      .get()
+      .update(alerts)
+      .set({ readAt: sql`coalesce(${alerts.readAt}, ${now.toISOString()}::timestamptz)` })
+      .where(and(eq(alerts.id, rowId), eq(alerts.userId, userId), eq(alerts.status, "sent")))
+      .returning();
+    if (!row || row.content === null || row.sentAt === null) return null;
+    return {
+      id: row.id,
+      localDate: row.localDate,
+      channel: row.channel as AlertChannel,
+      content: row.content,
+      sentAt: row.sentAt.toISOString(),
+      readAt: row.readAt?.toISOString() ?? null,
+    };
   }
 
   async countRows(userId: string): Promise<number> {
