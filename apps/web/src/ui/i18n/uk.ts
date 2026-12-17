@@ -176,6 +176,11 @@ export const uk = {
   "alerts.saved": "Збережено",
   "alerts.loading": "Завантаження налаштувань…",
   "alerts.error": "Не вдалося зберегти налаштування. Перевірте їх і спробуйте ще раз.",
+  "alerts.listTitle": "Сповіщення",
+  "alerts.listEmpty": "Поки немає сповіщень. Вони зʼявляться тут після ранкової перевірки.",
+  "alerts.unread": "Нових: {count}",
+  "alerts.read": "Прочитано",
+  "alerts.markRead": "Позначити прочитаним",
 } as const;
 
 export type MessageKey = keyof typeof uk;

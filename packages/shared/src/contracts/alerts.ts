@@ -25,3 +25,28 @@ export const alertSettingsSchema = z
 export type AlertSettings = z.infer<typeof alertSettingsSchema>;
 export type AlertChannel = (typeof ALERT_CHANNELS)[number];
 export type AlertLocale = (typeof ALERT_LOCALES)[number];
+
+export const ALERT_LIST_LIMIT = 30;
+
+const localDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+export const alertItemSchema = z
+  .object({
+    id: z.uuid(),
+    localDate: localDateSchema,
+    channel: z.enum(ALERT_CHANNELS),
+    content: z.string(),
+    sentAt: z.iso.datetime(),
+    readAt: z.iso.datetime().nullable(),
+  })
+  .strict();
+
+export const alertListSchema = z
+  .object({
+    alerts: z.array(alertItemSchema).max(ALERT_LIST_LIMIT),
+    unread: z.number().int().nonnegative(),
+  })
+  .strict();
+
+export type AlertItem = z.infer<typeof alertItemSchema>;
+export type AlertList = z.infer<typeof alertListSchema>;

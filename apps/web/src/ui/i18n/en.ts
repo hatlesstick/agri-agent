@@ -178,4 +178,9 @@ export const en: Record<MessageKey, string> = {
   "alerts.saved": "Saved",
   "alerts.loading": "Loading settings…",
   "alerts.error": "Could not save the settings. Check them and try again.",
+  "alerts.listTitle": "Alerts",
+  "alerts.listEmpty": "No alerts yet. They appear here after the morning check.",
+  "alerts.unread": "New: {count}",
+  "alerts.read": "Read",
+  "alerts.markRead": "Mark as read",
 };
