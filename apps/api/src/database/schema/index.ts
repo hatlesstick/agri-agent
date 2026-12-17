@@ -1,4 +1,5 @@
 export { alertSettings } from "@/database/schema/alert-settings";
+export { alerts } from "@/database/schema/alerts";
 export { auditLog, pendingActions } from "@/database/schema/actions";
 export { conversations, messages } from "@/database/schema/conversations";
 export { auditActorEnum, channelEnum, messageRoleEnum, pendingActionStatusEnum } from "@/database/schema/enums";
