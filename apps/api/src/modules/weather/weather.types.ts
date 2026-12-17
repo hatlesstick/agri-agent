@@ -23,6 +23,7 @@ export type Forecast = {
   latitude: number;
   longitude: number;
   timezone: string;
+  fetchedAt: string;
   hourly: HourlyPoint[];
 };
 
