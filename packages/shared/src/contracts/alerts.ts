@@ -4,12 +4,12 @@ export const ALERT_CHANNELS = ["web", "telegram"] as const;
 export const ALERT_LOCALES = ["uk", "en"] as const;
 
 const clockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
-const morningSendAt = z.string().regex(/^(0[4-9]|1[01]):(00|15|30|45)$/, "send_at must be 04:00-11:45 in 15-minute steps");
+const sendAtTime = z.string().regex(/^([01]\d|2[0-3]):(00|15|30|45)$/, "send_at must be a time in 15-minute steps");
 
 export const alertSettingsSchema = z
   .object({
     enabled: z.boolean(),
-    sendAt: morningSendAt,
+    sendAt: sendAtTime,
     timezone: z.string().min(1).max(64),
     quietFrom: clockTime.nullable(),
     quietTo: clockTime.nullable(),

@@ -8,13 +8,14 @@ describe("alertSettingsSchema", () => {
     expect(alertSettingsSchema.safeParse(valid).success).toBe(true);
   });
 
-  it.each(["03:45", "12:00", "07:10", "07:7", "7:00"])("rejects send_at %s", (sendAt) => {
+  it.each(["07:10", "07:7", "7:00", "24:00", "23:50"])("rejects send_at %s", (sendAt) => {
     expect(alertSettingsSchema.safeParse({ ...valid, sendAt }).success).toBe(false);
   });
 
-  it("accepts the edges of the allowed range", () => {
-    expect(alertSettingsSchema.safeParse({ ...valid, sendAt: "04:00" }).success).toBe(true);
-    expect(alertSettingsSchema.safeParse({ ...valid, sendAt: "11:45" }).success).toBe(true);
+  it("accepts any quarter-hour of the day", () => {
+    expect(alertSettingsSchema.safeParse({ ...valid, sendAt: "00:00" }).success).toBe(true);
+    expect(alertSettingsSchema.safeParse({ ...valid, sendAt: "12:00" }).success).toBe(true);
+    expect(alertSettingsSchema.safeParse({ ...valid, sendAt: "23:45" }).success).toBe(true);
   });
 
   it("requires quiet hours to have both bounds or neither", () => {

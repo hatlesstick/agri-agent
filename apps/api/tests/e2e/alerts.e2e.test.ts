@@ -78,7 +78,7 @@ describe("alert settings endpoints", () => {
   });
 
   it.each([
-    ["send_at outside the morning range", { sendAt: "12:00" }],
+    ["send_at that is not a time", { sendAt: "24:00" }],
     ["send_at off the 15-minute step", { sendAt: "07:10" }],
     ["quiet hours with one bound", { quietTo: null }],
     ["an unknown locale", { locale: "de" }],

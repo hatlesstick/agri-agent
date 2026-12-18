@@ -32,6 +32,21 @@ describe("dueLocalDate", () => {
     expect(dueLocalDate(paris, new Date("2026-12-17T05:59:00Z"))).toBeNull();
   });
 
+  it("keeps a send at 23:30 due until 01:30 under the date it was scheduled", () => {
+    const late = { ...KYIV, sendAt: "23:30" };
+    expect(dueLocalDate(late, new Date("2026-12-17T21:29:00Z"))).toBeNull();
+    expect(dueLocalDate(late, new Date("2026-12-17T21:30:00Z"))).toBe("2026-12-17");
+    expect(dueLocalDate(late, new Date("2026-12-17T22:10:00Z"))).toBe("2026-12-17");
+    expect(dueLocalDate(late, new Date("2026-12-17T23:29:00Z"))).toBe("2026-12-17");
+    expect(dueLocalDate(late, new Date("2026-12-17T23:30:00Z"))).toBeNull();
+  });
+
+  it("is due from a send just after midnight under that day's date", () => {
+    const early = { ...KYIV, sendAt: "00:15" };
+    expect(dueLocalDate(early, new Date("2026-12-17T21:59:00Z"))).toBeNull();
+    expect(dueLocalDate(early, new Date("2026-12-17T22:15:00Z"))).toBe("2026-12-18");
+  });
+
   it("keeps the 04:00 send on the spring change day in Kyiv", () => {
     const early = { ...KYIV, sendAt: "04:00" };
     expect(dueLocalDate(early, new Date("2027-03-28T01:00:00Z"))).toBe("2027-03-28");

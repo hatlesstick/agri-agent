@@ -32,7 +32,7 @@ Accepted by the developer 2026-12-17:
 Open `[ask]`, raised by the review:
 7. Uncertain Telegram delivery (crash or timeout after sending): do not resend, so a rare alert may be lost [recommended] or resend and risk a duplicate. Needed before 4.3.
 8. Telegram-only users: link to a web account first [recommended] or a bot command for settings. Needed before 4.2.
-9. Allowed alert time: 04:00–11:45 in 15-minute steps [recommended; avoids crossing midnight] or any time. Needed before 4.2.
+9. Allowed alert time: any quarter-hour of the day. Decided 2026-12-18 (was 04:00–11:45 in the first plan); a send before midnight is due under the previous local date.
 10. Alert history: delete after 90 days [recommended] or keep. Needed before 4.3.
 
 ## Stage 4.0 — Preconditions
