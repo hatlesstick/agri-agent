@@ -192,6 +192,13 @@ export const uk = {
   "alerts.unread": "Нових: {count}",
   "alerts.read": "Прочитано",
   "alerts.markRead": "Позначити прочитаним",
+  "nav.settings": "Налаштування",
+  "settings.sections": "Розділи налаштувань",
+  "settings.section.account": "Акаунт",
+  "settings.section.connections": "Підʼєднання",
+  "settings.section.privacy": "Конфіденційність",
+  "alerts.sendHour": "Година",
+  "alerts.sendMinute": "Хвилини",
 } as const;
 
 export type MessageKey = keyof typeof uk;

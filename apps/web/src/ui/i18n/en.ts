@@ -194,4 +194,11 @@ export const en: Record<MessageKey, string> = {
   "alerts.unread": "New: {count}",
   "alerts.read": "Read",
   "alerts.markRead": "Mark as read",
+  "nav.settings": "Settings",
+  "settings.sections": "Settings sections",
+  "settings.section.account": "Account",
+  "settings.section.connections": "Connections",
+  "settings.section.privacy": "Privacy",
+  "alerts.sendHour": "Hour",
+  "alerts.sendMinute": "Minute",
 };
