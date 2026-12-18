@@ -26,4 +26,18 @@ describe("NavLinks", () => {
     expect(link.getAttribute("href")).toBe("/mcp-guide");
     expect(link.getAttribute("aria-current")).toBe("page");
   });
+
+  it("links to the settings page in the side navigation", () => {
+    window.history.replaceState({}, "", "/settings");
+    render(<NavLinks variant="sidebar" />);
+    const link = screen.getByRole("link", { name: "Налаштування" });
+    expect(link.getAttribute("href")).toBe("/settings");
+    expect(link.getAttribute("aria-current")).toBe("page");
+  });
+
+  it("keeps the phone tabs to the five core screens", () => {
+    render(<NavLinks variant="tabs" />);
+    expect(screen.queryByRole("link", { name: "Налаштування" })).toBeNull();
+    expect(screen.getAllByRole("link")).toHaveLength(5);
+  });
 });

@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { alertKeys, fetchAlertList, markAlertRead } from "@/ui/queries/alert-queries";
+import { alertKeys, alertListQuery, markAlertRead } from "@/ui/queries/alert-queries";
 
 export function useAlertList(enabled: boolean) {
   const queryClient = useQueryClient();
-  const query = useQuery({ queryKey: alertKeys.list, queryFn: fetchAlertList, enabled, refetchOnWindowFocus: true });
+  const query = useQuery({ ...alertListQuery, enabled });
   const read = useMutation({
     mutationFn: (id: string) => markAlertRead(id),
     onSettled: () => queryClient.invalidateQueries({ queryKey: alertKeys.list }),

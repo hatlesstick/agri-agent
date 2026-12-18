@@ -16,7 +16,8 @@ describe("AlertSettingsForm", () => {
   it("saves the current choices with the chosen time and locale", async () => {
     const { onSave } = renderForm();
     await userEvent.click(screen.getByLabelText("Надсилати вікно обприскування щоранку"));
-    await userEvent.selectOptions(screen.getByLabelText("Час надсилання"), "08:30");
+    await userEvent.selectOptions(screen.getByLabelText("Година"), "08");
+    await userEvent.selectOptions(screen.getByLabelText("Хвилини"), "30");
     await userEvent.click(screen.getByRole("button", { name: "Зберегти" }));
     expect(onSave).toHaveBeenCalledWith({ ...SETTINGS, enabled: true, sendAt: "08:30" });
   });
@@ -29,26 +30,34 @@ describe("AlertSettingsForm", () => {
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ quietFrom: "22:30", quietTo: "07:00" }));
   });
 
-  it("offers every quarter-hour of the day as a send time", () => {
+  it("offers every hour and the four quarter-hour minutes as a send time", () => {
     renderForm();
-    const options = Array.from((screen.getByLabelText("Час надсилання") as HTMLSelectElement).options).map((option) => option.value);
-    expect(options[0]).toBe("00:00");
-    expect(options.at(-1)).toBe("23:45");
-    expect(options).toHaveLength(96);
+    const hours = Array.from((screen.getByLabelText("Година") as HTMLSelectElement).options).map((option) => option.value);
+    const minutes = Array.from((screen.getByLabelText("Хвилини") as HTMLSelectElement).options).map((option) => option.value);
+    expect(hours).toHaveLength(24);
+    expect(hours.at(-1)).toBe("23");
+    expect(minutes).toEqual(["00", "15", "30", "45"]);
+  });
+
+  it("starts from the saved send time", () => {
+    renderForm({ settings: { ...SETTINGS, sendAt: "18:45" } });
+    expect((screen.getByLabelText("Година") as HTMLSelectElement).value).toBe("18");
+    expect((screen.getByLabelText("Хвилини") as HTMLSelectElement).value).toBe("45");
   });
 
   it("shows the current schedule in a summary that follows the choices", async () => {
     renderForm();
     expect(screen.getByText("Щоранку о 07:00, пояс Europe/Kyiv. Тихі години: вимкнено.")).toBeTruthy();
-    await userEvent.selectOptions(screen.getByLabelText("Час надсилання"), "09:15");
+    await userEvent.selectOptions(screen.getByLabelText("Година"), "09");
+    await userEvent.selectOptions(screen.getByLabelText("Хвилини"), "15");
     await userEvent.click(screen.getByLabelText("Тихі години"));
     expect(screen.getByText("Щоранку о 09:15, пояс Europe/Kyiv. Тихі години: з 22:00 до 07:00.")).toBeTruthy();
   });
 
   it("links the send time hint to its field", () => {
     renderForm();
-    const select = screen.getByLabelText("Час надсилання");
-    const hint = document.getElementById(select.getAttribute("aria-describedby") ?? "");
+    const group = screen.getByRole("group", { name: "Час надсилання" });
+    const hint = document.getElementById(group.getAttribute("aria-describedby") ?? "");
     expect(hint?.textContent).toContain("чверть години");
   });
 

@@ -54,7 +54,9 @@ Hour bars on the brand panel use fixed values in both themes: `go-strong` with a
 | `FieldTable` | organism | Field, crop, area, today's status, mini strip. A table, not cards. |
 | `ApprovalCard` | organism | Brand-wash header "waiting for your confirmation", definition list of values, actions Save / Edit / Cancel; confirmed state replaces the actions. |
 | `AnswerCard` | organism | Answer text, then sources (document, weather update time) and a confidence meter. |
-| `AppShell` | template | Desktop: sidebar (Today, Fields, Approvals, Chat) + main + chat panel. Mobile: bottom tabs, chat full screen. |
+| `SettingRow` | molecule | One setting: name on the left, its control on the right; 44 px tall. |
+| `AppShell` | template | Desktop: sidebar (Today, Fields, Approvals, Chat, MCP, Settings) + main + chat panel. Mobile: bottom tabs (five core screens), chat full screen. |
+| `SettingsTemplate` | template | Settings page: heading, side menu of sections (a plain list of anchors on mobile) and the sections stacked in order; privacy comes last. |
 
 ## Copy
 - Ukrainian first, English second (message dictionaries); short, specific, encouraging: "Good morning! One field has a good window today, 06:00–10:00."

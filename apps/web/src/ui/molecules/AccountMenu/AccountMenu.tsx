@@ -1,5 +1,5 @@
 import type React from "react";
-import { CircleUser, LogIn } from "lucide-react";
+import { CircleUser, Settings } from "lucide-react";
 import { Button } from "@/ui/atoms/Button";
 import { Skeleton } from "@/ui/atoms/Skeleton";
 import { Icon } from "@/ui/atoms/Icon";
@@ -10,7 +10,7 @@ import type { AccountMenuProps } from "./AccountMenu.types";
 
 const PROVIDER_NAME: Record<SignInProvider, string> = { github: "GitHub", google: "Google" };
 
-export const AccountMenu: React.FC<AccountMenuProps> = ({ me, meLoading = false, providers, returnTo, authError, menuOpen, onToggle, onSignOut, settings, alerts, unread = 0 }) => {
+export const AccountMenu: React.FC<AccountMenuProps> = ({ me, meLoading = false, providers, returnTo, authError, menuOpen, onToggle, onSignOut }) => {
   const t = useT();
   const signedIn = me?.signedIn === true;
   const initials = me?.displayName?.trim().charAt(0).toUpperCase() ?? "";
@@ -38,11 +38,6 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ me, meLoading = false,
         ) : (
           <Icon icon={CircleUser} size={22} />
         )}
-        {unread > 0 ? (
-          <span data-testid="alerts-unread-badge" className="absolute -right-1 -top-1 min-w-5 rounded-full bg-stop px-1 text-center text-xs font-semibold leading-5 text-paper">
-            {unread}
-          </span>
-        ) : null}
       </button>
       {menuOpen && (
         <div role="dialog" aria-label={t("account.menu")} className="absolute right-0 top-14 z-10 flex w-72 flex-col gap-3 rounded-2xl border border-rule bg-surface p-3">
@@ -74,13 +69,13 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ me, meLoading = false,
             ))}
             </>
           )}
-          {alerts ? <div className="border-t border-rule pt-3">{alerts}</div> : null}
-          {settings && (
-            <section aria-label={t("account.settings")} className="flex flex-col gap-2 border-t border-rule pt-3">
-              <h2 className="text-sm font-semibold text-ink-soft">{t("account.settings")}</h2>
-              {settings}
-            </section>
-          )}
+          <a
+            href="/settings"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 font-semibold text-ink hover:bg-brand-wash focus-visible:outline-2 focus-visible:outline-sky"
+          >
+            <Icon icon={Settings} size={18} />
+            {t("account.settings")}
+          </a>
         </div>
       )}
     </div>

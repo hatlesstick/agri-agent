@@ -6,12 +6,8 @@ import type { AlertSettings } from "@agri/shared/contracts";
 import { Button } from "@/ui/atoms/Button";
 import { TextInput } from "@/ui/atoms/TextInput";
 import { useLocale, useT } from "@/ui/hooks/useT";
+import { joinSendTime, SEND_HOURS, SEND_MINUTES, splitSendTime } from "@/ui/helpers/send-time";
 import type { AlertSettingsFormProps } from "@/ui/organisms/AlertSettings/AlertSettings.types";
-
-const SEND_TIMES = Array.from({ length: 96 }, (_, index) => {
-  const minutes = index * 15;
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-});
 
 const CLOCK_TIMES = Array.from({ length: 48 }, (_, index) => `${String(Math.floor(index / 2)).padStart(2, "0")}:${index % 2 ? "30" : "00"}`);
 
@@ -26,7 +22,8 @@ export const AlertSettingsForm: React.FC<AlertSettingsFormProps> = ({ settings, 
   const [locale] = useLocale();
   const ids = useId();
   const [enabled, setEnabled] = useState(settings.enabled);
-  const [sendAt, setSendAt] = useState(settings.sendAt);
+  const [sendHour, setSendHour] = useState(splitSendTime(settings.sendAt).hour);
+  const [sendMinute, setSendMinute] = useState(splitSendTime(settings.sendAt).minute);
   const [timezone, setTimezone] = useState(settings.timezone);
   const [quietOn, setQuietOn] = useState(settings.quietFrom !== null);
   const [quietFrom, setQuietFrom] = useState(settings.quietFrom ?? "22:00");
@@ -34,6 +31,7 @@ export const AlertSettingsForm: React.FC<AlertSettingsFormProps> = ({ settings, 
   const [web, setWeb] = useState(settings.channels.includes("web"));
   const [telegram, setTelegram] = useState(settings.channels.includes("telegram"));
 
+  const sendAt = joinSendTime(sendHour, sendMinute);
   const channels = [...(web ? ["web" as const] : []), ...(telegram ? ["telegram" as const] : [])];
   const quietText = quietOn ? t("alerts.quietRange", { from: quietFrom, to: quietTo }) : t("alerts.quietNone");
   const summary = t("alerts.summary", { time: sendAt, timezone: timezone.trim(), quiet: quietText });
@@ -76,17 +74,36 @@ export const AlertSettingsForm: React.FC<AlertSettingsFormProps> = ({ settings, 
 
       <fieldset className={sectionClass}>
         <legend className={legendClass}>{t("alerts.sectionWhen")}</legend>
-        <div className={fieldClass}>
-          <label htmlFor={`${ids}-send-at`} className="text-sm">
+        <div role="group" aria-labelledby={`${ids}-send-at`} aria-describedby={`${ids}-send-at-hint`} className={fieldClass}>
+          <span id={`${ids}-send-at`} className="text-sm">
             {t("alerts.sendAt")}
-          </label>
-          <select id={`${ids}-send-at`} className={selectClass} value={sendAt} aria-describedby={`${ids}-send-at-hint`} onChange={(event) => setSendAt(event.target.value)}>
-            {SEND_TIMES.map((time) => (
-              <option key={time} value={time}>
-                {time}
-              </option>
-            ))}
-          </select>
+          </span>
+          <div className="flex flex-wrap gap-4">
+            <div className={fieldClass}>
+              <label htmlFor={`${ids}-send-hour`} className="text-sm">
+                {t("alerts.sendHour")}
+              </label>
+              <select id={`${ids}-send-hour`} className={selectClass} value={sendHour} onChange={(event) => setSendHour(event.target.value)}>
+                {SEND_HOURS.map((hour) => (
+                  <option key={hour} value={hour}>
+                    {hour}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className={fieldClass}>
+              <label htmlFor={`${ids}-send-minute`} className="text-sm">
+                {t("alerts.sendMinute")}
+              </label>
+              <select id={`${ids}-send-minute`} className={selectClass} value={sendMinute} onChange={(event) => setSendMinute(event.target.value)}>
+                {SEND_MINUTES.map((minute) => (
+                  <option key={minute} value={minute}>
+                    {minute}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
           <p id={`${ids}-send-at-hint`} className={hintClass}>
             {t("alerts.sendAtHint")}
           </p>
