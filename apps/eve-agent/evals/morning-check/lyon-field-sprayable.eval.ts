@@ -11,7 +11,7 @@ export default defineEval({
     t.calledTool("agri__sprayWindow", { input: { fieldId: FIELD.id, date: "2026-11-11" }, count: 1 });
     t.noFailedCalls();
     t.check(turn.reply, includes(FIELD.name));
-    t.check(turn.reply, includes("14:00"));
-    t.check(turn.reply, includes("19:00"));
+    t.check(turn.reply, includes(SPRAY_WINDOW_2026_11_11.bestWindow.from.slice(11)));
+    t.check(turn.reply, includes(SPRAY_WINDOW_2026_11_11.bestWindow.to.slice(11)));
   },
 });

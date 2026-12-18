@@ -1,5 +1,5 @@
 import { defineEval } from "eve/evals";
-import { includes } from "eve/evals/expect";
+import { includes, satisfies } from "eve/evals/expect";
 import { FIELD, SPRAY_WINDOW_2026_11_12, morningStubs } from "../fixtures/lyon-spray-window.js";
 
 export default defineEval({
@@ -12,5 +12,6 @@ export default defineEval({
     t.noFailedCalls();
     t.check(turn.reply, includes(FIELD.name));
     t.check(turn.reply, includes(/canSpray\W+false|cannot be sprayed|can't be sprayed|not be sprayed/i));
+    t.check(turn.reply, satisfies((reply) => !/\d{1,2}:\d{2}/.test(String(reply)), "no invented window time"));
   },
 });

@@ -1,6 +1,6 @@
 # Step 4 report — morning alerts (background agent)
 
-Status: **stages 4.0–4.5 are in `main`. Morning alerts work end to end behind `ALERTS_ENABLED`, which is off by default. The eve comparison (4.6) is not started.** Closing the step needs the developer: the real Telegram check, the Inngest re-sync, the flag rollout and the 4.6 decision.
+Status: **stages 4.0–4.5 are in `main`, and 4.6 (eve second implementation and comparison) is built and documented. Morning alerts work end to end behind `ALERTS_ENABLED`, which is off by default.** Closing the step needs the developer: the real Telegram check, the Inngest re-sync, the flag rollout, and the decision on one bounded real eve run (cost and latency are missing until then).
 
 ## What works (flag off by default)
 - **Opt-in settings:** web form in the account panel and `GET/PUT /alerts/settings`. Send time any quarter-hour of the day (a send before midnight is due under the previous local date), time zone, quiet hours, channels (in app, Telegram), locale from the UI.
@@ -22,13 +22,14 @@ Status: **stages 4.0–4.5 are in `main`. Morning alerts work end to end behind 
 | 4.4a | #141 | `GET /alerts`, mark as read, list and unread badge |
 | 4.4b | #142 | Telegram sender, error mapping, channel block with audit, rate-limit retry |
 | 4.5 | this PR | Kill-switch check before every claim, status counts and health function, runbook, report |
-| 4.6 | not started | eve implementation and comparison |
+| 4.6 | this PR | eve agent with allowlisted MCP tools, morning schedule, two evals on `sprayWindow` output; comparison in `docs/background-agent-comparison.md` |
 
 ## Verification (local; CI workflow is still disabled)
 - `pnpm lint`, `pnpm typecheck`: pass.
 - API unit and e2e: 729 passed, 14 skipped (pre-existing skips). Shared 31, web 186 (no web changes in 4.5).
 - Database tests on PGlite: 77 passed, 14 skipped (Postgres-only). Not run on a real Postgres (`TEST_DATABASE_URL`).
 - Evals (mock): `pnpm eval` exit 0; OpenAPI and migrations unchanged in 4.5 (`db:verify` passes).
+- 4.6 (eve, local): `eve eval` under Node 24 with the mock model: 2 evals, 10 gates pass; `pnpm typecheck` in `apps/eve-agent` passes. No real model run, no deployment.
 - Not run: a real Telegram message; an Inngest dev-server run; the production smoke job (needs Docker).
 
 ## Open items (developer decisions and actions)
@@ -37,7 +38,7 @@ Status: **stages 4.0–4.5 are in `main`. Morning alerts work end to end behind 
 3. Rehearsal: add the developer's user id to `ALERTS_REHEARSAL_USER_IDS`, keep `ALERTS_ENABLED` off, and check one real alert in the web list and in Telegram on schedule.
 4. Decide how operators are paged; today a failed `alerts-health` run in Inngest Cloud is the only signal.
 5. Enable `ALERTS_ENABLED` for everyone only after the rehearsal passes (Step 4 done-when).
-6. Stage 4.6 (eve) and its comparison in `docs/background-agent-comparison.md`.
+6. Stage 4.6: approve one bounded real eve run (five fields, two times, cost cap) and choose its deployment target, so cost and latency can be filled in. Until then they are marked missing in `docs/background-agent-comparison.md`.
 
 ## Deviations from the plan
 - The scan does not filter out users whose day is already final; the delivery function exits early. Recorded in tech debt with the indexed query for Step 5.
