@@ -12,16 +12,13 @@ export const AlertSettings: React.FC = () => {
   if (alerts.loading) return <p className="text-sm text-ink-soft">{t("alerts.loading")}</p>;
   if (alerts.failed || !alerts.settings) return <p role="alert" className="text-sm text-stop">{t("alerts.error")}</p>;
   return (
-    <section className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">{t("alerts.title")}</h3>
-      <AlertSettingsForm
-        key={JSON.stringify(alerts.settings)}
-        settings={alerts.settings}
-        saving={alerts.saving}
-        saved={alerts.saved}
-        saveFailed={alerts.saveFailed}
-        onSave={alerts.save}
-      />
-    </section>
+    <AlertSettingsForm
+      key={JSON.stringify(alerts.settings)}
+      settings={alerts.settings}
+      saving={alerts.saving}
+      saved={alerts.saved}
+      saveFailed={alerts.saveFailed}
+      onSave={alerts.save}
+    />
   );
 };
