@@ -40,6 +40,8 @@ The core is built first. Backlog items are not started until the core is done, e
 - Conversations survive restarts (Postgres checkpointer); multi-turn and approval evals.
 
 ### Step 4 — Background agent
+*Status: stages 4.0–4.5 are in `main` (morning alerts behind `ALERTS_ENABLED`, off by default); the eve comparison (4.6) is not started. Report: `docs/reports/step-4.md`.*
+
 - Morning alerts: "today's spray window on field X is from … to …" in the web app and Telegram, at a time the user sets, with quiet hours.
 - Inngest cron with fan-out per user and field: idempotent, retried, with state between runs.
 - A second implementation of the same background agent on Vercel eve, connected to the API through the MCP server, compared in the README.
