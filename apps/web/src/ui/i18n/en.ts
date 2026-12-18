@@ -194,6 +194,7 @@ export const en: Record<MessageKey, string> = {
   "alerts.unread": "New: {count}",
   "alerts.read": "Read",
   "alerts.markRead": "Mark as read",
+  "notifications.label": "Alerts",
   "nav.settings": "Settings",
   "settings.sections": "Settings sections",
   "settings.section.account": "Account",
