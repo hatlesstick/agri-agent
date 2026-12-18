@@ -32,7 +32,7 @@ Status: **stages 4.0–4.5 are in `main`. Morning alerts work end to end behind 
 - Not run: a real Telegram message; an Inngest dev-server run; the production smoke job (needs Docker).
 
 ## Open items (developer decisions and actions)
-1. Re-enable the `CI` workflow; its first run on `main` must be green.
+1. Re-enable the `CI` workflow (enabled on GitHub 2026-12-18); its first run on `main` must be green.
 2. Deploy `main`; then sync the app in Inngest Cloud and check that `alerts-scan-due`, `alerts-deliver`, `alerts-cleanup` and `alerts-health` are listed.
 3. Rehearsal: add the developer's user id to `ALERTS_REHEARSAL_USER_IDS`, keep `ALERTS_ENABLED` off, and check one real alert in the web list and in Telegram on schedule.
 4. Decide how operators are paged; today a failed `alerts-health` run in Inngest Cloud is the only signal.
