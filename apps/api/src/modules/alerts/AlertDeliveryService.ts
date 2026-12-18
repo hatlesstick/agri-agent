@@ -58,6 +58,10 @@ export class AlertDeliveryService {
     const now = this.clock();
     const settings = await this.settings.find(userId);
     if (!settings) return { claimed: [] };
+    if (!this.alerts.canUse(userId)) {
+      for (const row of rows) await this.ledger.skipRow(userId, row.id, now);
+      return { claimed: [] };
+    }
     const list = await this.fields.list(userId);
     const forecasts = await mapWithLimit(list, FORECAST_CONCURRENCY, (field) => this.weather.getForecastAt({ name: field.name, latitude: field.lat, longitude: field.lon }));
     if (!lastAttempt && forecasts.some(isWeatherError)) throw new ForecastPendingError();
@@ -83,6 +87,10 @@ export class AlertDeliveryService {
     const now = this.clock();
     let row = await this.ledger.readRow(userId, rowId);
     if (!row) return { kind: "final", status: "missing" };
+    if (row.status === "pending" && !this.alerts.canUse(userId)) {
+      await this.ledger.skipRow(userId, rowId, now);
+      return { kind: "final", status: "skipped" };
+    }
     if (row.status === "pending" && row.content !== null) {
       const claim = await this.ledger.claimRow(userId, rowId, row.content, now, (stored) => dueLocalDate(stored, now));
       if (claim !== "claimed") return { kind: "final", status: claim === "skipped" ? "skipped" : row.status };
@@ -92,6 +100,10 @@ export class AlertDeliveryService {
     const sender = this.senders[row.channel];
     const result: SendResult = sender ? await sender.send({ userId, channel: row.channel, text: row.content }).catch((): SendResult => ({ outcome: "uncertain" })) : { outcome: "uncertain" };
     return this.apply(userId, row.id, row.channel, result, now);
+  }
+
+  async statusCounts(now: Date, windowMs: number): Promise<Record<AlertRowStatus, number>> {
+    return this.system.countByStatus(new Date(now.getTime() - windowMs));
   }
 
   async cleanup(now: Date): Promise<{ stale: number; deleted: number }> {

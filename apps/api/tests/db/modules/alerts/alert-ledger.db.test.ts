@@ -117,6 +117,18 @@ describe("alert ledger", () => {
     expect(await ledger.countRows(target)).toBe(1);
   });
 
+  it("counts rows by status for the window without any user data", async () => {
+    const alice = await userWithSettings("ledger-counts");
+    const opened = await ledger.openDay(alice, ["web"], decide);
+    if (opened.outcome !== "open") throw new Error("expected open");
+    await ledger.claimRow(alice, opened.rows[0].id, "текст", NOW, decide);
+    await ledger.finish(alice, opened.rows[0].id, "sent", LATER);
+    const system = new AlertLedgerSystemRepository(databaseHandle(test.db));
+    const counts = await system.countByStatus(new Date(LATER.getTime() - 1000));
+    expect(counts).toEqual({ pending: 0, sending: 0, sent: 1, failed: 0, unknown: 0, skipped: 0 });
+    expect(await system.countByStatus(new Date(LATER.getTime() + 1000))).toMatchObject({ sent: 0 });
+  });
+
   it("expires old pending rows and deletes history past retention", async () => {
     const alice = await userWithSettings("ledger-cleanup");
     await ledger.openDay(alice, ["web"], decide);

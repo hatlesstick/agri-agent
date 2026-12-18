@@ -22,6 +22,6 @@ describe("the Inngest endpoint", () => {
   it("is mounted at /inngest and registers all functions (public as /api/inngest through the web rewrite)", async () => {
     const response = await request(app.getHttpServer()).get("/inngest");
     expect(response.status).toBe(200);
-    expect(response.body).toMatchObject({ mode: "dev", function_count: 7 });
+    expect(response.body).toMatchObject({ mode: "dev", function_count: 8 });
   });
 });

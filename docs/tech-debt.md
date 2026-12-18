@@ -21,8 +21,9 @@ Known gaps that are deliberately deferred. Each item says where it is planned to
 | Hybrid search (full text + vector), `docs/reindex` job and reminders deferred | Lower recall on keyword questions; manual re-indexing | 2.4, 2.6, 2.7 |
 | LangGraph checkpoints of spray requests (flag on) are never pruned; only checkpoints of deleted conversations are removed by `/forget` | Table growth in `checkpoints` / `checkpoint_writes` / `checkpoint_blobs` | After the developer flips the flag default (prune job) |
 | `POST /spray-check` has no session or user context | Structured checks cannot use saved fields | 2.5 |
-| Morning alert scan loads every enabled setting on each 15-minute tick and filters in code | Scan cost grows with the number of users who opted in | Step 4.5 (indexed due query when users grow) |
-| Alert scan selects users with due windows even when their day is already final; the delivery function exits early | A few extra short function runs per user per day | Step 4.5 |
+| Morning alert scan loads every enabled setting on each 15-minute tick and filters in code | Scan cost grows with the number of users who opted in | Step 5 (indexed due query when users grow) |
+| Alert scan selects users with due windows even when their day is already final; the delivery function exits early | A few extra short function runs per user per day | Step 5 (with the indexed due query) |
+| Alert failures reach operators only as failed `alerts-health` runs in Inngest Cloud; no e-mail or pager | A failed delivery can go unnoticed until someone opens Inngest | Step 5 (monitoring and alerts) |
 
 ## Production and infrastructure
 | Item | Risk if left | Planned |

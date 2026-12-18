@@ -11,7 +11,8 @@ An AI assistant for farmers and agronomists. It plans field work around the weat
 - **Field memory.** Fields with crop, location and area; questions like "can I spray my wheat field tomorrow?" use them directly.
 - **Crop-protection knowledge.** Answers built from curated documents and product labels, always with the source.
 - **Approvals.** The assistant prepares changes, such as a new field or a log entry; nothing is saved until a person confirms it.
-- **Channels.** Web app, Telegram bot with inline approvals, morning alerts, and an MCP server for other AI clients.
+- **Channels.** Web app, Telegram bot with inline approvals, and an MCP server for other AI clients.
+- **Morning alerts.** Opt-in: each morning the spray window for every field, in the web app and in Telegram, at a time the user sets, with quiet hours. Off by default while the rollout is staged.
 
 ## Principles
 

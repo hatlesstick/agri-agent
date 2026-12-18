@@ -15,6 +15,7 @@ import { AlertLedgerSystemRepository } from "@/modules/alerts/repositories/Alert
 import { AlertSettingsRepository } from "@/modules/alerts/repositories/AlertSettingsRepository";
 import { createAlertCleanup } from "@/modules/alerts/functions/alert-cleanup";
 import { createAlertDeliver } from "@/modules/alerts/functions/alert-deliver";
+import { createAlertHealth } from "@/modules/alerts/functions/alert-health";
 import { createAlertScan } from "@/modules/alerts/functions/alert-scan";
 import { buildAlertChannelSenders } from "@/modules/alerts/adapters/alert-channel-senders";
 import type { AlertChannelSender, AlertChannelSenders } from "@/modules/alerts/alerts.types";
@@ -36,6 +37,7 @@ import type { AlertChannelSender, AlertChannelSenders } from "@/modules/alerts/a
         createAlertScan(client, { delivery, clock }),
         createAlertDeliver(client, { delivery, clock }),
         createAlertCleanup(client, { delivery, clock }),
+        createAlertHealth(client, { delivery, clock }),
       ],
     },
   ],

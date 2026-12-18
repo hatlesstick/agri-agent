@@ -132,6 +132,23 @@ To set up the uptime monitor: create a free HTTP monitor on `https://api.<domain
 - **Stale deploy lock:** `rm -rf /opt/agri-agent/state/deploy.lock` (only when no deploy runs).
 - **Backup failed:** read `state/backup.log`; the job exits non-zero before any delete, so nothing is lost on failure.
 
+## Morning alerts (Step 4)
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `ALERTS_ENABLED` | off | Opens the settings form and endpoints, the 15-minute scan and every send. Off: nothing new is opened and pending rows are skipped |
+| `ALERTS_REHEARSAL_USER_IDS` | empty | Comma-separated user ids that can use alerts while `ALERTS_ENABLED` is off |
+
+**Switch alerts off:** edit `/opt/agri-agent/api.env`, set `ALERTS_ENABLED=0` (or delete the line), then `cd /opt/agri-agent && docker compose -f docker-compose.prod.yml up -d api`. Scans stop with the new container. Runs that have not claimed a row yet stop before the claim; a row already claimed is sent by the run that claimed it, so a few messages can still go out right after the switch. Users keep their settings and history.
+
+**Watch them:**
+- Inngest Cloud, function `alerts-health` (hourly): a failed run means at least one delivery in the last hour ended `failed` or `unknown`. Open the run and read its error.
+- API logs (JSON lines, no user data): `alerts.scan` (users due per tick), `alerts.delivered` (statuses per run), `alerts.status_counts` (hourly counts), `alerts.failed_or_unknown`, `alerts.cleanup`.
+- `unknown` means the send may have reached Telegram; it is never resent automatically. Check with the user before any manual message.
+- A Telegram block (403) switches the Telegram channel off for that user and writes `alert.channel_disabled` to `audit_log`.
+
+**After each deploy that changes the functions:** sync the app in the Inngest Cloud dashboard and check that `alerts-scan-due`, `alerts-deliver`, `alerts-cleanup` and `alerts-health` are listed.
+
 ## Multi-agent feature flags (Step 3)
 
 | Variable | Default | Effect |

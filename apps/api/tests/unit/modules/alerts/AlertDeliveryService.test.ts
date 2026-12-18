@@ -55,6 +55,14 @@ describe("AlertDeliveryService.open", () => {
 });
 
 describe("AlertDeliveryService.prepare", () => {
+  it("skips the rows without fetching forecasts when the feature flag is off", async () => {
+    const { service, ledger, weather } = build({ canUse: false });
+    const result = await service.prepare({ userId: USER, rows: [ROW], lastAttempt: true });
+    expect(result.claimed).toEqual([]);
+    expect(ledger.skipRow).toHaveBeenCalledWith(USER, ROW.id, NOW);
+    expect(weather.getForecastAt).not.toHaveBeenCalled();
+  });
+
   it("asks for a retry while a forecast is unavailable and it is not the last attempt", async () => {
     const { service, ledger } = build();
     await expect(service.prepare({ userId: USER, rows: [ROW], lastAttempt: false })).rejects.toBeInstanceOf(ForecastPendingError);
@@ -103,6 +111,15 @@ describe("AlertDeliveryService.send", () => {
     const { service, ledger, senders } = build();
     ledger.readRow.mockResolvedValueOnce({ ...ROW, status: "sent", content: "текст" });
     expect(await service.send(USER, ROW.id)).toEqual({ kind: "final", status: "sent" });
+    expect(senders.web?.send).not.toHaveBeenCalled();
+  });
+
+  it("skips a pending row when the feature flag is switched off before the send", async () => {
+    const { service, ledger, senders } = build({ canUse: false });
+    ledger.readRow.mockResolvedValueOnce({ ...ROW, status: "pending", content: "текст" });
+    expect(await service.send(USER, ROW.id)).toEqual({ kind: "final", status: "skipped" });
+    expect(ledger.skipRow).toHaveBeenCalledWith(USER, ROW.id, NOW);
+    expect(ledger.claimRow).not.toHaveBeenCalled();
     expect(senders.web?.send).not.toHaveBeenCalled();
   });
 
