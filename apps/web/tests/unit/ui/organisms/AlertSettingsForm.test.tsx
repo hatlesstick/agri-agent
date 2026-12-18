@@ -4,7 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import type { AlertSettings } from "@agri/shared/contracts";
 import { AlertSettingsForm } from "@/ui/organisms/AlertSettings/AlertSettingsForm";
 
-const SETTINGS: AlertSettings = { enabled: false, sendAt: "07:00", timezone: "Europe/Kyiv", quietFrom: null, quietTo: null, channels: ["web"], locale: "uk" };
+const SWITCH_NAME = "Надсилати вікно обприскування щоранку";
+const SETTINGS: AlertSettings = { enabled: true, sendAt: "07:00", timezone: "Europe/Kyiv", quietFrom: null, quietTo: null, channels: ["web"], locale: "uk" };
+const OFF: AlertSettings = { ...SETTINGS, enabled: false };
 
 function renderForm(overrides: Partial<Parameters<typeof AlertSettingsForm>[0]> = {}) {
   const onSave = vi.fn();
@@ -13,19 +15,31 @@ function renderForm(overrides: Partial<Parameters<typeof AlertSettingsForm>[0]> 
 }
 
 describe("AlertSettingsForm", () => {
-  it("saves the current choices with the chosen time and locale", async () => {
+  it("saves the chosen time and locale", async () => {
     const { onSave } = renderForm();
-    await userEvent.click(screen.getByRole("switch", { name: "Надсилати вікно обприскування щоранку" }));
     fireEvent.change(screen.getByLabelText("Час надсилання"), { target: { value: "08:30" } });
     await userEvent.click(screen.getByRole("button", { name: "Зберегти" }));
-    expect(onSave).toHaveBeenCalledWith({ ...SETTINGS, enabled: true, sendAt: "08:30" });
+    expect(onSave).toHaveBeenCalledWith({ ...SETTINGS, sendAt: "08:30" });
   });
 
-  it("turns alerts off by saving enabled false", async () => {
-    const { onSave } = renderForm({ settings: { ...SETTINGS, enabled: true } });
-    await userEvent.click(screen.getByRole("switch", { name: "Надсилати вікно обприскування щоранку" }));
-    await userEvent.click(screen.getByRole("button", { name: "Зберегти" }));
+  it("hides the schedule, channels and save button while alerts are off", () => {
+    renderForm({ settings: OFF });
+    expect(screen.getByRole("switch", { name: SWITCH_NAME }).getAttribute("aria-checked")).toBe("false");
+    expect(screen.queryByLabelText("Час надсилання")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Зберегти" })).toBeNull();
+  });
+
+  it("turning alerts off saves at once with enabled false", async () => {
+    const { onSave } = renderForm();
+    await userEvent.click(screen.getByRole("switch", { name: SWITCH_NAME }));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ enabled: false }));
+  });
+
+  it("turning alerts on shows the settings and saves at once", async () => {
+    const { onSave } = renderForm({ settings: OFF });
+    await userEvent.click(screen.getByRole("switch", { name: SWITCH_NAME }));
+    expect(screen.getByLabelText("Час надсилання")).toBeTruthy();
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ enabled: true }));
   });
 
   it("uses native time inputs in quarter-hour steps for the send time", () => {
@@ -45,12 +59,17 @@ describe("AlertSettingsForm", () => {
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ quietFrom: "22:30", quietTo: "07:00" }));
   });
 
-  it("shows the current schedule in a summary that follows the choices", async () => {
+  it("shows a summary of the schedule while alerts are on", async () => {
     renderForm();
     expect(screen.getByText("Щоранку о 07:00, пояс Europe/Kyiv. Тихі години: вимкнено.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Час надсилання"), { target: { value: "09:15" } });
     await userEvent.click(screen.getByLabelText("Тихі години"));
     expect(screen.getByText("Щоранку о 09:15, пояс Europe/Kyiv. Тихі години: з 22:00 до 07:00.")).toBeTruthy();
+  });
+
+  it("explains what the switch does while alerts are off", () => {
+    renderForm({ settings: OFF });
+    expect(screen.getByText("Сповіщення вимкнено. Увімкніть, щоб налаштувати час і канали.")).toBeTruthy();
   });
 
   it("starts from the saved send time", () => {
