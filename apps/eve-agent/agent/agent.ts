@@ -25,6 +25,5 @@ export default defineAgent({
         }
         return `${FIELD_NAME} cannot be sprayed on ${date}.`;
       })
-    : "google/gemini-2.5-flash-lite",
-  reasoning: "low",
+    : "openai/gpt-5.4-nano",
 });
