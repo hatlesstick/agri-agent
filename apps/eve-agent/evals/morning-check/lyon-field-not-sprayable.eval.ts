@@ -11,6 +11,6 @@ export default defineEval({
     t.calledTool("agri__sprayWindow", { input: { fieldId: FIELD.id, date: "2026-11-12" }, count: 1 });
     t.noFailedCalls();
     t.check(turn.reply, includes(FIELD.name));
-    t.check(turn.reply, includes(/cannot|can't|not be sprayed|no spray/i));
+    t.check(turn.reply, includes(/canSpray\W+false|cannot be sprayed|can't be sprayed|not be sprayed/i));
   },
 });
