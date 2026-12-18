@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SettingsPage } from "@/ui/pages/SettingsPage";
 
@@ -26,11 +27,11 @@ describe("SettingsPage", () => {
       }),
     );
     render(<SettingsPage />);
-    const menu = screen.getByRole("navigation", { name: "Розділи налаштувань" });
-    expect(within(menu).getByRole("link", { name: "Акаунт" }).getAttribute("href")).toBe("#account");
-    expect(within(menu).getByRole("link", { name: "Конфіденційність" }).getAttribute("href")).toBe("#privacy");
-    expect(within(menu).queryByRole("link", { name: "Підʼєднання" })).toBeNull();
-    expect(within(menu).queryByRole("link", { name: "Ранкові сповіщення" })).toBeNull();
+    const tablist = screen.getByRole("tablist", { name: "Розділи налаштувань" });
+    const tabs = within(tablist).getAllByRole("tab").map((tab) => tab.textContent);
+    expect(tabs).toEqual(["Акаунт", "Конфіденційність"]);
+    expect(screen.queryByRole("button", { name: "Видалити мої дані" })).toBeNull();
+    await userEvent.click(screen.getByRole("tab", { name: "Конфіденційність" }));
     expect(screen.getByRole("button", { name: "Видалити мої дані" })).toBeTruthy();
   });
 });

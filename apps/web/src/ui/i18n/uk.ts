@@ -198,8 +198,6 @@ export const uk = {
   "settings.section.account": "Акаунт",
   "settings.section.connections": "Підʼєднання",
   "settings.section.privacy": "Конфіденційність",
-  "alerts.sendHour": "Година",
-  "alerts.sendMinute": "Хвилини",
 } as const;
 
 export type MessageKey = keyof typeof uk;

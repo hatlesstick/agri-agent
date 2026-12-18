@@ -200,6 +200,4 @@ export const en: Record<MessageKey, string> = {
   "settings.section.account": "Account",
   "settings.section.connections": "Connections",
   "settings.section.privacy": "Privacy",
-  "alerts.sendHour": "Hour",
-  "alerts.sendMinute": "Minute",
 };

@@ -56,7 +56,7 @@ Hour bars on the brand panel use fixed values in both themes: `go-strong` with a
 | `AnswerCard` | organism | Answer text, then sources (document, weather update time) and a confidence meter. |
 | `SettingRow` | molecule | One setting: name on the left, its control on the right; 44 px tall. |
 | `AppShell` | template | Desktop: sidebar (Today, Fields, Approvals, Chat, MCP, Settings) + main + chat panel. Mobile: bottom tabs (five core screens), chat full screen. |
-| `SettingsTemplate` | template | Settings page: heading, side menu of sections (a plain list of anchors on mobile) and the sections stacked in order; privacy comes last. |
+| `SettingsTemplate` | template | Settings page: heading, then horizontal tabs (account, alerts when signed in, connections when signed in, privacy); accessible tablist with arrow, Home and End keys, the selected tab kept in the URL hash, only the active panel rendered. Time settings (send time, quiet hours) use a native `type="time"` input in quarter-hour steps, themed via `color-scheme`. |
 
 ## Copy
 - Ukrainian first, English second (message dictionaries); short, specific, encouraging: "Good morning! One field has a good window today, 06:00–10:00."
