@@ -29,12 +29,27 @@ describe("AlertSettingsForm", () => {
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ quietFrom: "22:30", quietTo: "07:00" }));
   });
 
-  it("offers only the 04:00–11:45 send times in 15-minute steps", () => {
+  it("offers every quarter-hour of the day as a send time", () => {
     renderForm();
     const options = Array.from((screen.getByLabelText("Час надсилання") as HTMLSelectElement).options).map((option) => option.value);
-    expect(options[0]).toBe("04:00");
-    expect(options.at(-1)).toBe("11:45");
-    expect(options).toHaveLength(32);
+    expect(options[0]).toBe("00:00");
+    expect(options.at(-1)).toBe("23:45");
+    expect(options).toHaveLength(96);
+  });
+
+  it("shows the current schedule in a summary that follows the choices", async () => {
+    renderForm();
+    expect(screen.getByText("Щоранку о 07:00, пояс Europe/Kyiv. Тихі години: вимкнено.")).toBeTruthy();
+    await userEvent.selectOptions(screen.getByLabelText("Час надсилання"), "09:15");
+    await userEvent.click(screen.getByLabelText("Тихі години"));
+    expect(screen.getByText("Щоранку о 09:15, пояс Europe/Kyiv. Тихі години: з 22:00 до 07:00.")).toBeTruthy();
+  });
+
+  it("links the send time hint to its field", () => {
+    renderForm();
+    const select = screen.getByLabelText("Час надсилання");
+    const hint = document.getElementById(select.getAttribute("aria-describedby") ?? "");
+    expect(hint?.textContent).toContain("чверть години");
   });
 
   it("does not save without at least one channel", async () => {

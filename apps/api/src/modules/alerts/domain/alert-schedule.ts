@@ -26,13 +26,22 @@ function minutesOf(time: string): number {
   return hour * 60 + minute;
 }
 
+const DAY_MINUTES = 24 * 60;
+
+function previousDate(date: string): string {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day - 1)).toISOString().slice(0, 10);
+}
+
 export function dueLocalDate(settings: ScheduleInput, now: Date): string | null {
   if (!settings.enabled) return null;
   const local = localMoment(now, settings.timezone);
-  const elapsed = minutesOf(local.time) - minutesOf(settings.sendAt);
-  if (elapsed < 0 || elapsed >= ALERT_WINDOW_MINUTES) return null;
+  const nowMinutes = minutesOf(local.time);
+  const sendMinutes = minutesOf(settings.sendAt);
+  const elapsed = (nowMinutes - sendMinutes + DAY_MINUTES) % DAY_MINUTES;
+  if (elapsed >= ALERT_WINDOW_MINUTES) return null;
   if (isInQuietHours(local.time, settings.quietFrom, settings.quietTo)) return null;
-  return local.date;
+  return nowMinutes < sendMinutes ? previousDate(local.date) : local.date;
 }
 
 export function isDue(settings: ScheduleInput, now: Date): boolean {

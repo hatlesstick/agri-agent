@@ -3,7 +3,7 @@
 Status: **stages 4.0–4.5 are in `main`. Morning alerts work end to end behind `ALERTS_ENABLED`, which is off by default. The eve comparison (4.6) is not started.** Closing the step needs the developer: the real Telegram check, the Inngest re-sync, the flag rollout and the 4.6 decision.
 
 ## What works (flag off by default)
-- **Opt-in settings:** web form in the account panel and `GET/PUT /alerts/settings`. Send time 04:00–11:45 in 15-minute steps, time zone, quiet hours, channels (in app, Telegram), locale from the UI.
+- **Opt-in settings:** web form in the account panel and `GET/PUT /alerts/settings`. Send time any quarter-hour of the day (a send before midnight is due under the previous local date), time zone, quiet hours, channels (in app, Telegram), locale from the UI.
 - **Morning digest:** one message per user with each field's spray window, or "no window" with the main reason, or "forecast unavailable". Every time and number comes from `sprayWindow`'s rules; evals check the match.
 - **Schedule:** a 15-minute cron finds users in their 2-hour window and fans out one event per user; the database allows one row per user, day and channel, so repeated ticks send at most one message.
 - **Delivery:** claim before send, a row left in `sending` after a crash becomes `unknown` and is never resent. Telegram: 403 blocks the channel and is audited, 429 retries after `retry_after`, other 4xx fail, network and 5xx errors become `unknown`.
