@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "eve dev",
-    "build": "eve build",
+    "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
