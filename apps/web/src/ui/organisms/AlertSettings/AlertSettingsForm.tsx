@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { Switch } from "@/ui/atoms/Switch";
 import { TextInput } from "@/ui/atoms/TextInput";
 import { Button } from "@/ui/atoms/Button";
 import { useAlertSettingsForm } from "@/ui/hooks/useAlertSettingsForm";
@@ -18,15 +19,7 @@ export const AlertSettingsForm: React.FC<AlertSettingsFormProps> = ({ settings, 
 
   return (
     <form className="flex flex-col gap-4" onSubmit={form.submit}>
-      <div className="flex items-start gap-3">
-        <input
-          id={`${ids}-enable`}
-          type="checkbox"
-          className="mt-1 size-5 shrink-0"
-          checked={form.enabled}
-          aria-describedby={`${ids}-enable-hint`}
-          onChange={(event) => form.setEnabled(event.target.checked)}
-        />
+      <div className="flex items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
           <label htmlFor={`${ids}-enable`} className="font-semibold">
             {t("alerts.enable")}
@@ -35,6 +28,7 @@ export const AlertSettingsForm: React.FC<AlertSettingsFormProps> = ({ settings, 
             {t("alerts.enableHint")}
           </p>
         </div>
+        <Switch id={`${ids}-enable`} checked={form.enabled} describedBy={`${ids}-enable-hint`} onCheckedChange={form.setEnabled} />
       </div>
 
       <fieldset className={sectionClass}>

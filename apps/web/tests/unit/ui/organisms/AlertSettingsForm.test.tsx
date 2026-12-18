@@ -15,10 +15,17 @@ function renderForm(overrides: Partial<Parameters<typeof AlertSettingsForm>[0]> 
 describe("AlertSettingsForm", () => {
   it("saves the current choices with the chosen time and locale", async () => {
     const { onSave } = renderForm();
-    await userEvent.click(screen.getByLabelText("Надсилати вікно обприскування щоранку"));
+    await userEvent.click(screen.getByRole("switch", { name: "Надсилати вікно обприскування щоранку" }));
     fireEvent.change(screen.getByLabelText("Час надсилання"), { target: { value: "08:30" } });
     await userEvent.click(screen.getByRole("button", { name: "Зберегти" }));
     expect(onSave).toHaveBeenCalledWith({ ...SETTINGS, enabled: true, sendAt: "08:30" });
+  });
+
+  it("turns alerts off by saving enabled false", async () => {
+    const { onSave } = renderForm({ settings: { ...SETTINGS, enabled: true } });
+    await userEvent.click(screen.getByRole("switch", { name: "Надсилати вікно обприскування щоранку" }));
+    await userEvent.click(screen.getByRole("button", { name: "Зберегти" }));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ enabled: false }));
   });
 
   it("uses native time inputs in quarter-hour steps for the send time", () => {
