@@ -5,7 +5,8 @@ import { AgentModule } from "@/modules/agent";
 import { ApprovalsModule, PendingActionsService, fieldExecutors, type ActionExecutor } from "@/modules/approvals";
 import { ConversationsModule, ConversationsService } from "@/modules/conversations";
 import { FIELDS_REPOSITORY, FieldsModule, type FieldsRepository } from "@/modules/fields";
-import { IDENTITIES_REPOSITORY, IdentityLinkService, IdentityModule } from "@/modules/identity";
+import { IDENTITIES_REPOSITORY, IdentityLinkService, IdentityModule, type IdentitiesPort as IdentitiesPortType } from "@/modules/identity";
+import { TelegramAlertSender } from "@/modules/telegram/adapters/TelegramAlertSender";
 import { UsageModule } from "@/modules/usage";
 import { GrammyTelegramSender } from "@/modules/telegram/adapters/GrammyTelegramSender";
 import { createCallbackReceived } from "@/modules/telegram/functions/callback-received";
@@ -13,7 +14,7 @@ import { createMessageReceived } from "@/modules/telegram/functions/message-rece
 import { TelegramAgentReply } from "@/modules/telegram/TelegramAgentReply";
 import { TelegramController } from "@/modules/telegram/TelegramController";
 import { TelegramService } from "@/modules/telegram/TelegramService";
-import { TELEGRAM_FUNCTIONS, TELEGRAM_SENDER } from "@/modules/telegram/telegram.tokens";
+import { TELEGRAM_ALERT_SENDER, TELEGRAM_FUNCTIONS, TELEGRAM_SENDER } from "@/modules/telegram/telegram.tokens";
 import type { TelegramSender } from "@/modules/telegram/telegram.types";
 import type { IdentitiesPort } from "@/modules/identity";
 
@@ -23,6 +24,11 @@ import type { IdentitiesPort } from "@/modules/identity";
   providers: [
     TelegramService,
     TelegramAgentReply,
+    {
+      provide: TELEGRAM_ALERT_SENDER,
+      inject: [TELEGRAM_SENDER, IDENTITIES_REPOSITORY],
+      useFactory: (sender: TelegramSender | null, identities: IdentitiesPortType) => (sender ? new TelegramAlertSender(sender, identities) : null),
+    },
     {
       provide: TELEGRAM_SENDER,
       inject: [API_ENV],
@@ -50,6 +56,6 @@ import type { IdentitiesPort } from "@/modules/identity";
       },
     },
   ],
-  exports: [TELEGRAM_FUNCTIONS],
+  exports: [TELEGRAM_FUNCTIONS, TELEGRAM_ALERT_SENDER],
 })
 export class TelegramModule {}

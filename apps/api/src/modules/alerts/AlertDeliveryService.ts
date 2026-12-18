@@ -4,13 +4,15 @@ import { FIELDS_REPOSITORY, type FieldsRepository } from "@/modules/fields";
 import { isWeatherError, WEATHER_PORT, type WeatherPort } from "@/modules/weather";
 import { AlertsService } from "@/modules/alerts/AlertsService";
 import { ALERT_CHANNEL_SENDERS } from "@/modules/alerts/alerts.tokens";
-import { AlertLedgerRepository, finalStatusOf, type LedgerRow, type OpenDayResult } from "@/modules/alerts/repositories/AlertLedgerRepository";
+import { AlertLedgerRepository, type LedgerRow, type OpenDayResult } from "@/modules/alerts/repositories/AlertLedgerRepository";
 import { AlertLedgerSystemRepository } from "@/modules/alerts/repositories/AlertLedgerSystemRepository";
 import { AlertSettingsRepository } from "@/modules/alerts/repositories/AlertSettingsRepository";
 import { dueLocalDate } from "@/modules/alerts/domain/alert-schedule";
 import { buildMorningAlert } from "@/modules/alerts/domain/build-morning-alert";
 import { mapWithLimit } from "@/modules/alerts/domain/map-with-limit";
-import type { AlertChannel, AlertChannelSenders, AlertRowStatus } from "@/modules/alerts/alerts.types";
+import type { AlertChannel, AlertChannelSenders, AlertRowStatus, SendResult } from "@/modules/alerts/alerts.types";
+
+export type SendStep = { kind: "final"; status: AlertRowStatus | "missing" } | { kind: "retry"; retryAfterSeconds: number };
 
 export const FORECAST_CONCURRENCY = 4;
 export const LEDGER_RETENTION_DAYS = 90;
@@ -77,15 +79,19 @@ export class AlertDeliveryService {
     return { claimed };
   }
 
-  async send(userId: string, rowId: string): Promise<AlertRowStatus | "missing"> {
-    const row = await this.ledger.readRow(userId, rowId);
-    if (!row) return "missing";
-    if (row.status !== "sending" || row.content === null) return row.status;
+  async send(userId: string, rowId: string): Promise<SendStep> {
+    const now = this.clock();
+    let row = await this.ledger.readRow(userId, rowId);
+    if (!row) return { kind: "final", status: "missing" };
+    if (row.status === "pending" && row.content !== null) {
+      const claim = await this.ledger.claimRow(userId, rowId, row.content, now, (stored) => dueLocalDate(stored, now));
+      if (claim !== "claimed") return { kind: "final", status: claim === "skipped" ? "skipped" : row.status };
+      row = { ...row, status: "sending" };
+    }
+    if (row.status !== "sending" || row.content === null) return { kind: "final", status: row.status };
     const sender = this.senders[row.channel];
-    const outcome = sender ? await sender.send({ userId, channel: row.channel, text: row.content }).catch(() => "uncertain" as const) : "uncertain";
-    const status = finalStatusOf(outcome);
-    await this.ledger.finish(userId, rowId, status, this.clock());
-    return status;
+    const result: SendResult = sender ? await sender.send({ userId, channel: row.channel, text: row.content }).catch((): SendResult => ({ outcome: "uncertain" })) : { outcome: "uncertain" };
+    return this.apply(userId, row.id, row.channel, result, now);
   }
 
   async cleanup(now: Date): Promise<{ stale: number; deleted: number }> {
@@ -93,6 +99,22 @@ export class AlertDeliveryService {
     const cutoff = new Date(now.getTime() - LEDGER_RETENTION_DAYS * DAY_MS).toISOString().slice(0, 10);
     const deleted = await this.system.deleteBefore(cutoff);
     return { stale, deleted };
+  }
+
+  private async apply(userId: string, rowId: string, channel: AlertChannel, result: SendResult, now: Date): Promise<SendStep> {
+    if (result.outcome === "retry") {
+      await this.ledger.release(userId, rowId, now);
+      return { kind: "retry", retryAfterSeconds: result.retryAfterSeconds };
+    }
+    if (result.outcome === "sent") return this.finish(userId, rowId, "sent", now);
+    if (result.outcome === "uncertain") return this.finish(userId, rowId, "unknown", now);
+    if (result.reason === "blocked") await this.settings.disableChannel(userId, channel, "blocked", now);
+    return this.finish(userId, rowId, "failed", now);
+  }
+
+  private async finish(userId: string, rowId: string, status: "sent" | "failed" | "unknown", now: Date): Promise<SendStep> {
+    await this.ledger.finish(userId, rowId, status, now);
+    return { kind: "final", status };
   }
 
   private deliverable(channels: AlertChannel[]): AlertChannel[] {

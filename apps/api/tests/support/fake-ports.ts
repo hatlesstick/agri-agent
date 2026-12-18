@@ -47,6 +47,10 @@ export function fakeIdentityRepositories(clock: () => Date) {
     async findUserId(provider, externalId) {
       return identityOwners.get(`${provider}:${externalId}`) ?? null;
     },
+    async findExternalId(userId, provider) {
+      const match = [...identityOwners.entries()].find(([key, owner]) => owner === userId && key.startsWith(`${provider}:`));
+      return match ? match[0].slice(provider.length + 1) : null;
+    },
     async attach(userId, provider, externalId) {
       const key = `${provider}:${externalId}`;
       if (identityOwners.has(key)) return false;
