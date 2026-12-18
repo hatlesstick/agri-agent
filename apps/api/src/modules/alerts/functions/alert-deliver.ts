@@ -18,7 +18,7 @@ export type AlertDeliverDeps = { delivery: Pick<AlertDeliveryService, "open" | "
 
 export function createAlertDeliver(client: InngestClient, { delivery, clock }: AlertDeliverDeps) {
   return client.createFunction(
-    { id: "alerts-deliver", triggers: [{ event: ALERT_DUE }], retries: DELIVER_RETRIES, concurrency: { limit: 10 } },
+    { id: "alerts-deliver", triggers: [{ event: ALERT_DUE }], retries: DELIVER_RETRIES, concurrency: { limit: 5 } },
     async ({ event, step, attempt, maxAttempts }) => {
       const { userId } = dueEventSchema.parse(event.data);
       const opened = await step.run("open", () => delivery.open(userId, clock()));
