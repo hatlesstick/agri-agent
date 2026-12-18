@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RetryAfterError } from "inngest";
 import { ALERT_DUE, type InngestClient } from "@/common/inngest";
 import type { Clock } from "@/common/clock";
 import type { AlertDeliveryService } from "@/modules/alerts/AlertDeliveryService";
@@ -21,7 +22,11 @@ export function createAlertDeliver(client: InngestClient, { delivery, clock }: A
       const lastAttempt = attempt + 1 >= (maxAttempts ?? 1);
       const prepared = await step.run("prepare", () => delivery.prepare({ userId, rows: pending, lastAttempt }));
       for (const row of prepared.claimed) {
-        await step.run(`send-${row.id}`, () => delivery.send(userId, row.id));
+        await step.run(`send-${row.id}`, async () => {
+          const sent = await delivery.send(userId, row.id);
+          if (sent.kind === "retry") throw new RetryAfterError("channel_rate_limited", sent.retryAfterSeconds * 1000);
+          return sent.status;
+        });
       }
       return { outcome: "delivered" as const, claimed: prepared.claimed.length };
     },

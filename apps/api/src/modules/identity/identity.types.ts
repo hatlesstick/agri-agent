@@ -15,6 +15,7 @@ export type IdentitiesPort = {
   findOrCreateUser(input: FindOrCreateUserInput): Promise<FindOrCreateUserResult>;
   listProviders(userId: string): Promise<string[]>;
   findUserId(provider: IdentityProvider, externalId: string): Promise<string | null>;
+  findExternalId(userId: string, provider: IdentityProvider): Promise<string | null>;
   attach(userId: string, provider: IdentityProvider, externalId: string): Promise<boolean>;
   detach(userId: string, provider: IdentityProvider, externalId: string): Promise<boolean>;
   countProviderIdentities(userId: string, provider: IdentityProvider): Promise<number>;

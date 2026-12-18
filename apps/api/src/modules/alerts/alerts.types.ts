@@ -17,10 +17,14 @@ export type AlertChannel = "web" | "telegram";
 
 export type AlertRowStatus = "pending" | "sending" | "sent" | "failed" | "unknown" | "skipped";
 
-export type SendOutcome = "sent" | "failed" | "uncertain";
+export type SendResult =
+  | { outcome: "sent" }
+  | { outcome: "failed"; reason: "blocked" | "rejected" | "no_recipient" }
+  | { outcome: "retry"; retryAfterSeconds: number }
+  | { outcome: "uncertain" };
 
 export type AlertChannelSender = {
-  send(input: { userId: string; channel: AlertChannel; text: string }): Promise<SendOutcome>;
+  send(input: { userId: string; channel: AlertChannel; text: string }): Promise<SendResult>;
 };
 
 export type AlertChannelSenders = Partial<Record<AlertChannel, AlertChannelSender>>;

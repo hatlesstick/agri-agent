@@ -23,7 +23,6 @@ Known gaps that are deliberately deferred. Each item says where it is planned to
 | `POST /spray-check` has no session or user context | Structured checks cannot use saved fields | 2.5 |
 | Morning alert scan loads every enabled setting on each 15-minute tick and filters in code | Scan cost grows with the number of users who opted in | Step 4.5 (indexed due query when users grow) |
 | Alert scan selects users with due windows even when their day is already final; the delivery function exits early | A few extra short function runs per user per day | Step 4.5 |
-| Morning alerts for Telegram are not sent yet: the scheduler only has a web sender | Telegram-only users get no alert until 4.4b | 4.4b |
 
 ## Production and infrastructure
 | Item | Risk if left | Planned |

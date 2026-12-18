@@ -30,6 +30,7 @@ function fakeIdentities(keys = 0): IdentitiesPort & { detachAll: ReturnType<type
     findOrCreateUser: vi.fn(),
     listProviders: vi.fn(async () => []),
     findUserId: vi.fn(async () => null),
+    findExternalId: vi.fn(async () => null),
     attach: vi.fn(async () => true),
     detach: vi.fn(async () => true),
     countProviderIdentities: vi.fn(async () => keys),

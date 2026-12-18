@@ -3,7 +3,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { DATABASE, type DatabaseHandle } from "@/database";
 import { alertSettings, alerts } from "@/database/schema";
 import { toStoredSettings, type StoredAlertSettings } from "@/modules/alerts/repositories/AlertSettingsRepository";
-import type { AlertChannel, AlertRowStatus, SendOutcome } from "@/modules/alerts/alerts.types";
+import type { AlertChannel, AlertRowStatus } from "@/modules/alerts/alerts.types";
 import type { AlertItem } from "@agri/shared/contracts";
 
 export type LedgerRow = { id: string; channel: AlertChannel; status: AlertRowStatus };
@@ -15,12 +15,6 @@ export type ClaimOutcome = "claimed" | "uncertain" | "skipped" | "final" | "miss
 export type DueDecision = (settings: StoredAlertSettings) => string | null;
 
 export type ReadRow = { id: string; channel: AlertChannel; status: AlertRowStatus; content: string | null };
-
-const FINAL_STATUS: Record<SendOutcome, "sent" | "failed" | "unknown"> = { sent: "sent", failed: "failed", uncertain: "unknown" };
-
-export function finalStatusOf(outcome: SendOutcome): "sent" | "failed" | "unknown" {
-  return FINAL_STATUS[outcome];
-}
 
 @Injectable()
 export class AlertLedgerRepository {
@@ -75,6 +69,10 @@ export class AlertLedgerRepository {
   async readRow(userId: string, rowId: string): Promise<ReadRow | null> {
     const [row] = await this.database.get().select().from(alerts).where(and(eq(alerts.id, rowId), eq(alerts.userId, userId))).limit(1);
     return row ? { id: row.id, channel: row.channel as AlertChannel, status: row.status as AlertRowStatus, content: row.content } : null;
+  }
+
+  async release(userId: string, rowId: string, now: Date): Promise<void> {
+    await this.database.get().update(alerts).set({ status: "pending", updatedAt: now }).where(and(eq(alerts.id, rowId), eq(alerts.userId, userId), eq(alerts.status, "sending")));
   }
 
   async finish(userId: string, rowId: string, status: "sent" | "failed" | "unknown", now: Date): Promise<void> {

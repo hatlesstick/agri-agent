@@ -1,8 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { eq } from "drizzle-orm";
 import { DATABASE, type DatabaseHandle } from "@/database";
-import { alertSettings } from "@/database/schema";
+import { alertSettings, auditLog } from "@/database/schema";
 import type { AlertSettings } from "@agri/shared/contracts";
+import type { AlertChannel } from "@/modules/alerts/alerts.types";
 
 export type StoredAlertSettings = AlertSettings & { updatedAt: Date };
 
@@ -26,6 +27,19 @@ export class AlertSettingsRepository {
   async find(userId: string): Promise<StoredAlertSettings | null> {
     const [row] = await this.database.get().select().from(alertSettings).where(eq(alertSettings.userId, userId)).limit(1);
     return row ? toStoredSettings(row) : null;
+  }
+
+  async disableChannel(userId: string, channel: AlertChannel, reason: string, now: Date): Promise<void> {
+    await this.database.get().transaction(async (tx) => {
+      const [row] = await tx.select().from(alertSettings).where(eq(alertSettings.userId, userId)).for("update").limit(1);
+      if (!row || !row.channels.includes(channel)) return;
+      const remaining = row.channels.filter((value) => value !== channel);
+      await tx
+        .update(alertSettings)
+        .set({ channels: remaining.length > 0 ? remaining : ["web"], updatedAt: now })
+        .where(eq(alertSettings.userId, userId));
+      await tx.insert(auditLog).values({ userId, actor: "system", action: "alert.channel_disabled", payload: { channel, reason } });
+    });
   }
 
   async save(userId: string, settings: AlertSettings, now: Date): Promise<StoredAlertSettings> {

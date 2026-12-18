@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { TransactionRollbackError } from "drizzle-orm/errors";
 import { DATABASE, type DatabaseHandle } from "@/database";
 import { identities, users } from "@/database/schema";
@@ -83,5 +83,16 @@ export class IdentitiesRepository {
       .where(and(eq(identities.provider, provider), eq(identities.externalId, externalId)))
       .limit(1);
     return row?.userId ?? null;
+  }
+
+  async findExternalId(userId: string, provider: IdentityProvider): Promise<string | null> {
+    const [row] = await this.database
+      .get()
+      .select({ externalId: identities.externalId })
+      .from(identities)
+      .where(and(eq(identities.userId, userId), eq(identities.provider, provider)))
+      .orderBy(desc(identities.createdAt))
+      .limit(1);
+    return row?.externalId ?? null;
   }
 }

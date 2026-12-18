@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { InngestClient } from "@/common/inngest";
+import { RetryAfterError } from "inngest";
 import { createAlertDeliver, DELIVER_RETRIES } from "@/modules/alerts/functions/alert-deliver";
 import { createAlertScan, tickOf } from "@/modules/alerts/functions/alert-scan";
 
@@ -47,7 +48,7 @@ describe("alert deliver", () => {
   const delivery = () => ({
     open: vi.fn(async () => ({ outcome: "open" as const, localDate: "2026-12-17", rows: [{ id: ROW, channel: "web" as const, status: "pending" as const }] })),
     prepare: vi.fn(async () => ({ claimed: [{ id: ROW, channel: "web" as const }] })),
-    send: vi.fn(async () => "sent" as const),
+    send: vi.fn(async () => ({ kind: "final" as const, status: "sent" as const })),
   });
 
   it("opens, prepares and sends each claimed row in its own step", async () => {
@@ -81,6 +82,15 @@ describe("alert deliver", () => {
     tools.open.mockResolvedValueOnce({ outcome: "not-due" } as never);
     const fn = createAlertDeliver(fakeClient(), { delivery: tools, clock: () => NOW }) as unknown as Built;
     expect(await fn.handler({ event: { data: { userId: USER, tick: "2026-12-17T05:30:00.000Z" } }, step: steps(), attempt: 0, maxAttempts: 4 })).toEqual({ outcome: "not-due" });
+  });
+
+  it("retries the send step after the delay Telegram asked for", async () => {
+    const tools = delivery();
+    tools.send.mockResolvedValueOnce({ kind: "retry", retryAfterSeconds: 30 } as never);
+    const fn = createAlertDeliver(fakeClient(), { delivery: tools, clock: () => NOW }) as unknown as Built;
+    const runStep = vi.fn(async (_id: string, task: () => unknown) => task());
+    const error = await fn.handler({ event: { data: { userId: USER, tick: "2026-12-17T05:30:00.000Z" } }, step: { run: runStep, sendEvent: vi.fn() }, attempt: 0, maxAttempts: 4 }).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(RetryAfterError);
   });
 
   it("is configured with retries and a concurrency limit", () => {
