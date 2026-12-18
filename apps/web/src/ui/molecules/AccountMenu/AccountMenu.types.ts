@@ -11,7 +11,6 @@ export type AccountMenuProps = {
   menuOpen: boolean;
   onToggle: () => void;
   onSignOut: () => void;
-  settings?: ReactNode;
   alerts?: ReactNode;
   unread?: number;
 };
