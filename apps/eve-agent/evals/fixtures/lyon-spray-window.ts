@@ -4,6 +4,8 @@ type ToolResponse = NonNullable<ToolStubOutcome["response"]>;
 
 export const FIELD = { id: "field-north", name: "North field", crop: "wheat", areaHa: 42 } as const;
 
+export const LISTED_FIELDS = { fields: [FIELD] } as const;
+
 export const SPRAY_WINDOW_2026_11_11 = {
     "city": "Lyon",
     "date": "2026-11-11",
@@ -48,6 +50,7 @@ export const SPRAY_WINDOW_2026_11_12 = {
 
 export function morningStubs(date: string, output: ToolResponse): ToolStub[] {
   return [
+    { id: "list-fields", tool: "agri__listFields", outcome: { response: LISTED_FIELDS } },
     {
       id: "spray-window",
       tool: "agri__sprayWindow",

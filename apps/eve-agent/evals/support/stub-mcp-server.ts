@@ -31,6 +31,13 @@ function respond(request: RpcRequest): object | null {
     };
   }
   if (request.method === "tools/list") return { jsonrpc: "2.0", id: request.id, result: { tools: TOOLS } };
+  if (request.method === "tools/call") {
+    return {
+      jsonrpc: "2.0",
+      id: request.id,
+      result: { content: [{ type: "text", text: "no stub configured for this call" }], isError: true },
+    };
+  }
   return { jsonrpc: "2.0", id: request.id, error: { code: -32601, message: "Method not found" } };
 }
 
