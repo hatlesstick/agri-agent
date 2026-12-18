@@ -240,7 +240,6 @@ Turn agri-agent from a "chat about weather and spraying" into an **agronomist's 
 
 ## Platform backlog (not scheduled)
 - **Sessions to JWT (decision needed first).** Today: opaque session token, hash stored in `sessions`, sign-out deletes the row. JWT removes the per-request lookup but needs a revocation story (short lifetime plus a deny list, or keep the table).
-- **Sign-up and sign-in screens.** Separate screens for sign-up, sign-in and account: GitHub, Google and email (magic link or password, decided when the stage starts). Email sign-in needs a mail provider and a verification flow.
 
 ## Client UI (summary)
 - **Web:** field map with colored status; field card (today + 7 days); chat panel with tool-call cards and sources; confirmation inbox; work log; charts (weather, ET0, GDD, NDVI); threshold and notification time settings.

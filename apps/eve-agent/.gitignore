@@ -1,2 +1,4 @@
 .eve/
 .output/
+.vercel
+.env*
