@@ -1,8 +1,8 @@
 # Step 4 report — morning alerts (background agent)
 
-Status: **stages 4.0–4.5 are in `main`, and 4.6 (eve second implementation and comparison) is built and documented. Morning alerts work end to end behind `ALERTS_ENABLED`, which is off by default.** Closing the step needs the developer: the real Telegram check, the Inngest re-sync, the flag rollout, and the decision on one bounded real eve run (cost and latency are missing until then).
+Status: **working in production.** Stages 4.0–4.6 are in `main`. `ALERTS_ENABLED=1` is set on the production API (2026-12-18); the developer checked that alerts work. The rehearsal stage was skipped by the developer's decision. Open: how operators are paged (item 4) and one bounded real eve run for cost and latency (item 6, not blocking).
 
-## What works (flag off by default)
+## What works (flag on in production; each user opts in)
 - **Opt-in settings:** web form in the account panel and `GET/PUT /alerts/settings`. Send time any quarter-hour of the day (a send before midnight is due under the previous local date), time zone, quiet hours, channels (in app, Telegram), locale from the UI.
 - **Morning digest:** one message per user with each field's spray window, or "no window" with the main reason, or "forecast unavailable". Every time and number comes from `sprayWindow`'s rules; evals check the match.
 - **Schedule:** a 15-minute cron finds users in their 2-hour window and fans out one event per user; the database allows one row per user, day and channel, so repeated ticks send at most one message.
@@ -33,11 +33,11 @@ Status: **stages 4.0–4.5 are in `main`, and 4.6 (eve second implementation and
 - Not run: a real Telegram message; an Inngest dev-server run; the production smoke job (needs Docker).
 
 ## Open items (developer decisions and actions)
-1. Re-enable the `CI` workflow (enabled on GitHub 2026-12-18); its first run on `main` must be green.
-2. Deploy `main`; then sync the app in Inngest Cloud and check that `alerts-scan-due`, `alerts-deliver`, `alerts-cleanup` and `alerts-health` are listed.
-3. Rehearsal: add the developer's user id to `ALERTS_REHEARSAL_USER_IDS`, keep `ALERTS_ENABLED` off, and check one real alert in the web list and in Telegram on schedule.
-4. Decide how operators are paged; today a failed `alerts-health` run in Inngest Cloud is the only signal.
-5. Enable `ALERTS_ENABLED` for everyone only after the rehearsal passes (Step 4 done-when).
+1. Done: `CI` is enabled and green on `main`; `Deploy` passed.
+2. Done: the app is synced in Inngest Cloud (2026-12-18); `alerts-scan-due`, `alerts-deliver`, `alerts-cleanup` and `alerts-health` are listed.
+3. Skipped by the developer's decision: rehearsal with `ALERTS_REHEARSAL_USER_IDS`. The developer checked that alerts work; the exact channels checked are not recorded here.
+4. Open: decide how operators are paged; today a failed `alerts-health` run in Inngest Cloud is the only signal.
+5. Done: `ALERTS_ENABLED=1` on the production API. Users still receive alerts only when they turn them on in their settings.
 6. Stage 4.6: approve one bounded real eve run (five fields, two times, cost cap) and choose its deployment target, so cost and latency can be filled in. Until then they are marked missing in `docs/background-agent-comparison.md`.
 
 ## Deviations from the plan
