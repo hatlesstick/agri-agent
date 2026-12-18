@@ -21,25 +21,35 @@ export function useAlertSettingsForm(settings: AlertSettings, onSave: (settings:
   const quietText = quietOn ? t("alerts.quietRange", { from: quietFrom, to: quietTo }) : t("alerts.quietNone");
   const summary = t("alerts.summary", { time: sendAt, timezone: timezone.trim(), quiet: quietText });
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (channels.length === 0) return;
-    onSave({
-      enabled,
+  function buildSettings(nextEnabled: boolean): AlertSettings {
+    return {
+      enabled: nextEnabled,
       sendAt,
       timezone: timezone.trim(),
       quietFrom: quietOn ? quietFrom : null,
       quietTo: quietOn ? quietTo : null,
       channels,
       locale,
-    });
+    };
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (channels.length === 0) return;
+    onSave(buildSettings(enabled));
+  }
+
+  function toggleEnabled(nextEnabled: boolean) {
+    setEnabled(nextEnabled);
+    if (nextEnabled && channels.length === 0) return;
+    onSave(buildSettings(nextEnabled));
   }
 
   return {
     t,
     ids,
     enabled,
-    setEnabled,
+    toggleEnabled,
     sendAt,
     setSendAt,
     timezone,
