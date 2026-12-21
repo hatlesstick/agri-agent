@@ -5,7 +5,7 @@ Date: 2026-12-21. Stages 5.2 and 5.3 of `docs/plan-step-5.md`. Stages 5.0 and 5.
 ## What changed
 - **`docs/architecture.md`:** three Mermaid diagrams (system; propose → approve → execute → audit; answer with sources) and a "Data consistency" section: conditional claim of pending actions, idempotent proposals, the index list with reasons, a measured plan of the hot query, isolation, and the known crash gap.
 - **`docs/adr/`:** an index and seven decision records: code decides; human approval through `pending_actions`; AI SDK and LangGraph.js split; Inngest for background jobs; pgvector instead of a vector database; VPS with Docker Compose; MCP as the boundary for external agents.
-- **`README.md`:** CI badge; a Quality section with dated real-model numbers (2026-11-12); a Decisions section linking the ADRs; a Safety section that matches the code; a Status section that says the project is personal and has no pilot users, and that no licence is chosen.
+- **`README.md`:** CI badge; a Quality section with dated real-model numbers (2026-11-12); a Decisions section linking the ADRs; a Safety section that matches the code; a Status section that says the project is personal and has no pilot users.
 - **`docs/product-scope.md`:** Step 5 rewritten to the narrowed direction; photo diagnostics, knowledge graph and the review queue are marked as not scheduled.
 - **`CLAUDE.md`:** "Current plan" points to `docs/plan-step-5.md`.
 - **`docs/tech-debt.md`:** closed items removed (chat history, fields UI and tools, sign-in, `/forget`, token budget, JSON RAG index); open items kept with a planned fate; two new rows: the `confirmed` action gap and the identity question for `/forget`.
@@ -21,8 +21,8 @@ No application code changed in this stage.
 
 ## Open items
 - **Not verified in this stage:** alert delivery in the web app and in Telegram (step 4 rehearsal); the settings page in a browser; the production MCP key end to end; the eve scheduled run.
-- **Developer decisions:** identity links on `/forget` (recommended: delete them); licence; the operator channel for failed alerts; the wording of the alert flag for everyone.
-- **Developer actions:** set the repository description and topics (proposed text in `docs/plan-step-5.md`); copy the backup passphrase off the VPS.
+- **Developer decisions:** identity links on `/forget` (recommended: delete them); the operator channel for failed alerts; the wording of the alert flag for everyone.
+- **Developer actions:** copy the backup passphrase off the VPS.
 - **Still open in code:** the deploy user's `docker` group (the root-owned deploy design is on branch `feat/root-owned-deploy`, not merged, not applied on the VPS); a `confirmed` pending action whose executor crashes is never retried.
 - **Stale text outside this stage:** `docs/product-scope.md` still lists Step 2 as "in progress, Stage 2.3 next", although sign-in and `/forget` are built. Not changed here; it belongs with the next scope review.
 
