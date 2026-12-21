@@ -46,15 +46,14 @@ The core is built first. Backlog items are not started until the core is done, e
 - Inngest cron with fan-out per user and field: idempotent, retried, with state between runs.
 - A second implementation of the same background agent on Vercel eve, connected to the API through the MCP server, compared in the README.
 
-### Step 5 — Production hardening and pilot users
-- Full authentication (own sessions and OAuth sign-in), distributed rate limiting, budgets and alerts; infrastructure stays on the VPS.
-- Photo diagnostics for plant diseases (vision model) is planned for this step; the platform choice for it is open. Amazon Bedrock is a separate project.
-- Pilot farms as real users; 👍 / 👎 feedback → Langfuse → new eval cases.
-- Agronomist review queue in an admin view.
-- Photo diagnosis (vision) with evals.
-- Knowledge graph (field → crop → disease → product → restriction) with a `queryGraph` tool, compared with vector search.
+### Step 5 — Documentation and portfolio (in progress)
+*Status: the plan is `docs/plan-step-5.md` (local). Decided 2026-12-18 and narrowed 2026-12-21: no pilot users, no new features, no cloud move.*
 
-**Core is done when** a farmer can use the web app or Telegram to save fields with approval, get field-aware spray advice with sources, receive morning alerts, and the system runs in production with evals, tracing, limits and user feedback.
+- README that passes a 30-second read, architecture with diagrams and a data consistency section, seven decision records in `docs/adr/`, and a step report.
+- Open items from the step 1–4 review are recorded in `docs/tech-debt.md` with a planned fate; none of them is built in this step.
+- Not scheduled: pilot farms, photo diagnostics, a knowledge graph, an agronomist review queue. They need a new decision before they are planned.
+
+**Core is done when** the README, architecture and decision records describe the running system without claims the code does not support, CI is green on `main`, and every open item has a reason in `docs/tech-debt.md`.
 
 ## Backlog (after the core)
 Planned features, tracked here and not built until the core is done. E1 may ship together with Step 4. Order is the priority.

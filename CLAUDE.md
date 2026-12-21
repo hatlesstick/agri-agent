@@ -1,6 +1,6 @@
 # CLAUDE.md — agri-agent
 
-Current plan: docs/plan-step-2.md (stage plans: docs/plan-step-2.*.md) — one stage at a time, stop after each.
+Current plan: docs/plan-step-5.md (step 5: documentation and portfolio, stages 5.2–5.3) — one stage at a time, stop after each.
 Architecture and the rules behind it: **docs/architecture.md** (source of truth). Workspace rules: **apps/api/CLAUDE.md** (backend, agent) and **apps/web/CLAUDE.md** (frontend).
 
 ## Overview
