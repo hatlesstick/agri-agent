@@ -139,3 +139,144 @@ A module's root contains only `<Name>Module.ts`, its controllers and services (P
 - `docker-compose.yml` (repo root) services: `api`, `db` (`pgvector/pgvector:pg17`; credentials required from the root `.env`), `redis` (profile `cache`, off by default), ports bound to `127.0.0.1` only, named volumes for data.
 - Production (2.2): one VPS (Ubuntu 24.04, bootstrapped by `infra/bootstrap.sh`) running `infra/docker-compose.prod.yml` — `caddy` (automatic HTTPS, the only public entry) → `api` (immutable GHCR image `sha-<7>`) → `db` (no published port). GitHub Actions deploys after green CI on `main` via `infra/deploy.sh`: pre-deploy `pg_dump` snapshot, one-off migration container, switch, readiness check, automatic rollback to the previous tag. Details: `docs/deploy.md`.
 - `docker compose up` runs the API with its dependencies locally; the web app runs with `pnpm --filter @agri/web dev` (or on Vercel) and points `API_ORIGIN` at it.
+
+## Diagrams
+
+### System
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    Web[Web app]
+    TG[Telegram bot]
+    MCPc[MCP clients]
+    EVE[eve agent<br/>Vercel, comparison only]
+  end
+  subgraph Vercel
+    NextUI["Next.js UI + /api proxy"]
+  end
+  subgraph VPS["VPS (Docker Compose, Caddy)"]
+    API["NestJS API<br/>guards, limits, sessions,<br/>agent, tools, rules, RAG"]
+    DB[("Postgres 17 + pgvector")]
+    INN["Inngest functions<br/>alerts, approvals sweep, Telegram"]
+  end
+  AIGW["AI Gateway<br/>(models, embeddings)"]
+  LF[Langfuse]
+
+  Web --> NextUI -->|HTTPS, proxy headers| API
+  TG -->|webhook, Inngest events| API
+  MCPc -->|OAuth, /mcp| API
+  EVE -->|MCP, personal key| API
+  API --> DB
+  API --> INN --> API
+  API -->|AI SDK| AIGW
+  API -.->|traces| LF
+```
+
+### Propose → approve → execute → audit
+
+Every write the assistant prepares becomes a `pending_actions` row. Nothing changes until a person confirms it.
+
+```mermaid
+sequenceDiagram
+  participant M as Model (agent)
+  participant T as Tool (propose*)
+  participant P as pending_actions
+  participant U as Person (web or Telegram)
+  participant E as Executor (code)
+  participant A as audit_log
+
+  M->>T: propose field.save (validated input)
+  T->>P: insert, unique (user_id, idempotency_key)
+  P-->>M: awaiting_confirmation, expires_at
+  U->>P: approve (conditional UPDATE, not expired)
+  alt claimed
+    P->>E: execute(payload) for this user only
+    E-->>P: executed / failed
+    P->>A: action.executed or action.failed
+  else already decided or expired
+    P-->>U: not_awaiting / expired
+  end
+```
+
+### Answer with sources
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant C as ChatService
+  participant G as Input screen
+  participant A as Agent (AI SDK)
+  participant R as Rules and tools
+  U->>C: question (validated, rate-limited)
+  C->>C: daily token budget check
+  C->>G: injection and off-topic screen
+  alt blocked
+    G-->>U: fixed refusal (200 stream, no model call)
+  else allowed
+    C->>A: messages (last 12, sanitised)
+    A->>R: sprayWindow / getWeather / searchDocs
+    R-->>A: result with source and update time
+    A-->>U: stream: explanation, source, confidence
+  end
+```
+
+The spray verdict is computed by `assessSprayDay`; the model's text cannot change it. Document answers cite the passages returned by `searchDocs`, and say so when nothing passes the threshold.
+
+## Data consistency
+
+The system has one place where money-like or data-changing actions are executed twice unless guarded: approving a proposed write. The rules below keep it single.
+
+### Single execution of a pending action
+
+- **Claim by conditional update.** `PendingActionsRepository.claim` runs one statement: `UPDATE pending_actions SET status = <decision> WHERE id = ? AND user_id = ? AND status = 'awaiting_confirmation' AND expires_at > now() RETURNING *`. Only one caller gets a row back; the others get `not_awaiting` or `expired`.
+- **Why it is safe under concurrency.** Postgres runs the statement at READ COMMITTED and re-checks the `WHERE` on the row it locked, so two simultaneous approvals cannot both claim it. No application lock is needed.
+- **Expiry is separate.** `expireIfAwaiting` changes only rows still awaiting and writes its audit row in the same transaction. The `actions-sweep-expired` job expires due rows in bulk.
+- **Executors run after the claim.** Each executor receives the claimed row, which belongs to the requesting user, and writes through the same repositories as the web API.
+
+### Idempotent proposals
+
+- A unique index on `(user_id, idempotency_key)` makes `propose` idempotent: a repeated call with the same key and the same payload returns the existing action.
+- The same key with a different action or payload is an error, not a silent overwrite.
+- Telegram and MCP retries therefore cannot create two pending actions for one request.
+
+### Known gap: a crash between claim and execution
+
+The claim (status becomes `confirmed` or `rejected`) and the execution are two statements, not one transaction. If the process stops after the claim and before `executed` or `failed` is written, the action stays `confirmed`. The sweep only expires rows that are still awaiting, so nothing retries it. Recorded in `docs/tech-debt.md`. The fix is a recovery job for `confirmed` rows that also requires every executor to be idempotent by action id.
+
+### Indexes and why they exist
+
+| Index | Serves |
+|---|---|
+| `pending_actions (user_id, status)` | The "what is waiting for me" list, the hot read in the web app and Telegram |
+| `pending_actions (status, expires_at)` | The expiry sweep over all users |
+| `pending_actions (user_id, idempotency_key)` unique | Idempotent proposals |
+| `pending_actions (field_id)` | Clearing the link when a field is deleted |
+| `audit_log (user_id)`, `(pending_action_id)`, `(created_at)` | Per-user audit, per-action history, time-range review |
+| `fields (user_id, lower(btrim(name)))` unique | One name per user, case and spacing insensitive |
+| `alerts (user_id, local_date, channel)` unique | Alert ledger: one message per user, day and channel |
+| `usage_daily (user_id, date)` primary key | One counter per user and day for the token budget |
+| `sessions (token_hash)` unique, `identities (provider, external_id)` unique | Session lookup by hash; one identity per provider account |
+
+### Hot query plan
+
+The approvals list runs `WHERE user_id = $1 AND status = 'awaiting_confirmation' AND expires_at > now() ORDER BY created_at`. Plan measured on a test Postgres engine (PGlite, 2,000 users and 10,000 actions, 10 % awaiting, statistics analysed). Production row counts were not measured.
+
+```
+Sort  (cost=8.34..8.34 rows=1 width=24)
+  Sort Key: pending_actions.created_at
+  InitPlan 1
+    ->  Limit  (cost=0.00..0.02 rows=1 width=16)
+          ->  Seq Scan on users  (cost=0.00..37.00 rows=2000 width=16)
+  ->  Index Scan using pending_actions_user_status_idx on pending_actions  (cost=0.29..8.31 rows=1 width=24)
+        Index Cond: ((user_id = (InitPlan 1).col1) AND (status = 'awaiting_confirmation'::pending_action_status))
+        Filter: (expires_at > now())
+```
+
+The plan uses the `(user_id, status)` index; the remaining filter is cheap. The `ORDER BY` sorts the few rows of one user.
+
+### Isolation and transactions
+
+- Default isolation (READ COMMITTED) is used everywhere. Consistency comes from single-statement conditional writes, not from `SERIALIZABLE` retries.
+- Multi-statement transactions are used where a state change and its audit row must succeed together (`expireIfAwaiting`, `/forget`, account merge).
+- `/forget` and account merge run in one transaction each; a failure rolls the whole change back.
